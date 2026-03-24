@@ -1,7 +1,7 @@
 """
-模拟配置智能生成器
-使用LLM根据模拟需求、文档内容、图谱信息自动生成细致的模拟参数
-实现全程自动化，无需人工设置参数
+Intelligent simulation configuration generator
+Uses LLM to automatically generate detailed simulation parameters based on simulation requirements, document content, and graph information
+Fully automated, no manual parameter configuration needed
 
 采用分步生成策略，避免一次性生成过长内容导致失败：
 1. 生成时间配置
@@ -49,7 +49,7 @@ CHINA_TIMEZONE_CONFIG = {
 
 @dataclass
 class AgentActivityConfig:
-    """单个Agent的活动配置"""
+    """单 agents's活动配置"""
     agent_id: int
     entity_uuid: str
     entity_name: str
@@ -65,17 +65,17 @@ class AgentActivityConfig:
     # 活跃时间段（24小时制，0-23）
     active_hours: List[int] = field(default_factory=lambda: list(range(8, 23)))
     
-    # 响应速度（对热点事件的反应延迟，单位：模拟分钟）
+    # 响应速度（对热点事件's反应延迟，单位：模拟分钟）
     response_delay_min: int = 5
     response_delay_max: int = 60
     
     # 情感倾向 (-1.0到1.0，负面到正面)
     sentiment_bias: float = 0.0
     
-    # 立场（对特定话题的态度）
+    # 立场（对特定话题's态度）
     stance: str = "neutral"  # supportive, opposing, neutral, observer
     
-    # 影响力权重（决定其发言被其他Agent看到的概率）
+    # 影响力权重（决定其发言被其他Agent看到's概率）
     influence_weight: float = 1.0
 
 
@@ -85,14 +85,14 @@ class TimeSimulationConfig:
     # 模拟总时长（模拟小时数）
     total_simulation_hours: int = 72  # 默认模拟72小时（3天）
     
-    # 每轮代表的时间（模拟分钟）- 默认60分钟（1小时），加快时间流速
+    # 每轮代表's时间（模拟分钟）- 默认60分钟（1小时），加快时间流速
     minutes_per_round: int = 60
     
-    # 每小时激活的Agent数量范围
+    # 每小时激活'sAgent数量范围
     agents_per_hour_min: int = 5
     agents_per_hour_max: int = 20
     
-    # 高峰时段（晚间19-22点，中国人最活跃的时间）
+    # 高峰时段（晚间19-22点，中国人最活跃's时间）
     peak_hours: List[int] = field(default_factory=lambda: [19, 20, 21, 22])
     peak_activity_multiplier: float = 1.5
     
@@ -112,10 +112,10 @@ class TimeSimulationConfig:
 @dataclass
 class EventConfig:
     """事件配置"""
-    # 初始事件（模拟开始时的触发事件）
+    # 初始事件（模拟 to begin时's触发事件）
     initial_posts: List[Dict[str, Any]] = field(default_factory=list)
     
-    # 定时事件（在特定时间触发的事件）
+    # 定时事件（after特定时间触发's事件）
     scheduled_events: List[Dict[str, Any]] = field(default_factory=list)
     
     # 热点话题关键词
@@ -144,7 +144,7 @@ class PlatformConfig:
 
 @dataclass
 class SimulationParameters:
-    """完整的模拟参数配置"""
+    """完整's模拟参数配置"""
     # 基础信息
     simulation_id: str
     project_id: str
@@ -170,7 +170,7 @@ class SimulationParameters:
     
     # 生成元数据
     generated_at: str = field(default_factory=lambda: datetime.now().isoformat())
-    generation_reasoning: str = ""  # LLM的推理说明
+    generation_reasoning: str = ""  # LLM's推理说明
     
     def to_dict(self) -> Dict[str, Any]:
         """转换为字典"""
@@ -192,16 +192,16 @@ class SimulationParameters:
         }
     
     def to_json(self, indent: int = 2) -> str:
-        """转换为JSON字符串"""
+        """转换为JSON characters串"""
         return json.dumps(self.to_dict(), ensure_ascii=False, indent=indent)
 
 
 class SimulationConfigGenerator:
     """
-    模拟配置智能生成器
+    Intelligent simulation configuration generator
     
-    使用LLM分析模拟需求、文档内容、图谱实体信息，
-    自动生成最佳的模拟参数配置
+    使用LLM分析模拟需求、Document内容、图谱实体信息，
+    自动生成最佳's模拟参数配置
     
     采用分步生成策略：
     1. 生成时间配置和事件配置（轻量级）
@@ -209,16 +209,16 @@ class SimulationConfigGenerator:
     3. 生成平台配置
     """
     
-    # 上下文最大字符数
+    # 上下文最大 characters数
     MAX_CONTEXT_LENGTH = 50000
-    # 每批生成的Agent数量
+    # 每批生成'sAgent数量
     AGENTS_PER_BATCH = 15
     
-    # 各步骤的上下文截断长度（字符数）
+    # 各步骤's上下文截断长度（ characters数）
     TIME_CONFIG_CONTEXT_LENGTH = 10000   # 时间配置
     EVENT_CONFIG_CONTEXT_LENGTH = 8000   # 事件配置
     ENTITY_SUMMARY_LENGTH = 300          # 实体摘要
-    AGENT_SUMMARY_LENGTH = 300           # Agent配置中的实体摘要
+    AGENT_SUMMARY_LENGTH = 300           # Agent配置中 entities摘要
     ENTITIES_PER_TYPE_DISPLAY = 20       # 每类实体显示数量
     
     def __init__(
@@ -232,7 +232,7 @@ class SimulationConfigGenerator:
         self.model_name = model_name or Config.LLM_MODEL_NAME
         
         if not self.api_key:
-            raise ValueError("LLM_API_KEY 未配置")
+            raise ValueError("LLM_API_KEY  is not configured")
         
         self.client = OpenAI(
             api_key=self.api_key,
@@ -252,23 +252,23 @@ class SimulationConfigGenerator:
         progress_callback: Optional[Callable[[int, int, str], None]] = None,
     ) -> SimulationParameters:
         """
-        智能生成完整的模拟配置（分步生成）
+        智能生成完整's模拟配置（分步生成）
         
         Args:
             simulation_id: 模拟ID
             project_id: 项目ID
             graph_id: 图谱ID
             simulation_requirement: 模拟需求描述
-            document_text: 原始文档内容
-            entities: 过滤后的实体列表
+            document_text: 原始Document内容
+            entities: 过滤后 entities列表
             enable_twitter: 是否启用Twitter
             enable_reddit: 是否启用Reddit
-            progress_callback: 进度回调函数(current_step, total_steps, message)
+            progress_callback: 进度回调function(current_step, total_steps, message)
             
         Returns:
-            SimulationParameters: 完整的模拟参数
+            SimulationParameters: 完整's模拟参数
         """
-        logger.info(f"开始智能生成模拟配置: simulation_id={simulation_id}, 实体数={len(entities)}")
+        logger.info(f"Starting intelligent simulation config generation: simulation_id={simulation_id}, entity count={len(entities)}")
         
         # 计算总步骤数
         num_batches = math.ceil(len(entities) / self.AGENTS_PER_BATCH)
@@ -327,10 +327,10 @@ class SimulationConfigGenerator:
         reasoning_parts.append(f"Agent配置: 成功生成 {len(all_agent_configs)} 个")
         
         # ========== 为初始帖子分配发布者 Agent ==========
-        logger.info("为初始帖子分配合适的发布者 Agent...")
+        logger.info("Assigning appropriate publisher agents to initial posts...")
         event_config = self._assign_initial_post_agents(event_config, all_agent_configs)
         assigned_count = len([p for p in event_config.initial_posts if p.get("poster_agent_id") is not None])
-        reasoning_parts.append(f"初始帖子分配: {assigned_count} 个帖子已分配发布者")
+        reasoning_parts.append(f"Initial post assignment: {assigned_count} 个帖子已分配发布者")
         
         # ========== 最后一步: 生成平台配置 ==========
         report_progress(total_steps, "生成平台配置...")
@@ -373,7 +373,7 @@ class SimulationConfigGenerator:
             generation_reasoning=" | ".join(reasoning_parts)
         )
         
-        logger.info(f"模拟配置生成完成: {len(params.agent_configs)} 个Agent配置")
+        logger.info(f"Simulation config generation complete: {len(params.agent_configs)}  agent configurations")
         
         return params
     
@@ -395,18 +395,18 @@ class SimulationConfigGenerator:
         ]
         
         current_length = sum(len(p) for p in context_parts)
-        remaining_length = self.MAX_CONTEXT_LENGTH - current_length - 500  # 留500字符余量
+        remaining_length = self.MAX_CONTEXT_LENGTH - current_length - 500  # 留500 characters余量
         
         if remaining_length > 0 and document_text:
             doc_text = document_text[:remaining_length]
             if len(document_text) > remaining_length:
-                doc_text += "\n...(文档已截断)"
-            context_parts.append(f"\n## 原始文档内容\n{doc_text}")
+                doc_text += "\n...(Document已截断)"
+            context_parts.append(f"\n## 原始Document内容\n{doc_text}")
         
         return "\n".join(context_parts)
     
     def _summarize_entities(self, entities: List[EntityNode]) -> str:
-        """生成实体摘要"""
+        """Generating profile for entity摘要"""
         lines = []
         
         # 按类型分组
@@ -419,7 +419,7 @@ class SimulationConfigGenerator:
         
         for entity_type, type_entities in by_type.items():
             lines.append(f"\n### {entity_type} ({len(type_entities)}个)")
-            # 使用配置的显示数量和摘要长度
+            # 使用配置's显示数量和摘要长度
             display_count = self.ENTITIES_PER_TYPE_DISPLAY
             summary_len = self.ENTITY_SUMMARY_LENGTH
             for e in type_entities[:display_count]:
@@ -431,7 +431,7 @@ class SimulationConfigGenerator:
         return "\n".join(lines)
     
     def _call_llm_with_retry(self, prompt: str, system_prompt: str) -> Dict[str, Any]:
-        """带重试的LLM调用，包含JSON修复逻辑"""
+        """带重试'sLLM调用，包含JSON修复逻辑"""
         import re
         
         max_attempts = 3
@@ -455,16 +455,16 @@ class SimulationConfigGenerator:
                 
                 # 检查是否被截断
                 if finish_reason == 'length':
-                    logger.warning(f"LLM输出被截断 (attempt {attempt+1})")
+                    logger.warning(f"LLM output was truncated (attempt {attempt+1})")
                     content = self._fix_truncated_json(content)
                 
-                # 尝试解析JSON
+                # attempt解析JSON
                 try:
                     return json.loads(content)
                 except json.JSONDecodeError as e:
-                    logger.warning(f"JSON解析失败 (attempt {attempt+1}): {str(e)[:80]}")
+                    logger.warning(f"JSON parsing failed (attempt {attempt+1}): {str(e)[:80]}")
                     
-                    # 尝试修复JSON
+                    # Attempting JSON repair
                     fixed = self._try_fix_config_json(content)
                     if fixed:
                         return fixed
@@ -472,22 +472,22 @@ class SimulationConfigGenerator:
                     last_error = e
                     
             except Exception as e:
-                logger.warning(f"LLM调用失败 (attempt {attempt+1}): {str(e)[:80]}")
+                logger.warning(f"LLM call failed (attempt {attempt+1}): {str(e)[:80]}")
                 last_error = e
                 import time
                 time.sleep(2 * (attempt + 1))
         
-        raise last_error or Exception("LLM调用失败")
+        raise last_error or Exception("LLM call failed")
     
     def _fix_truncated_json(self, content: str) -> str:
-        """修复被截断的JSON"""
+        """修复被截断'sJSON"""
         content = content.strip()
         
-        # 计算未闭合的括号
+        # 计算未闭合's括号
         open_braces = content.count('{') - content.count('}')
         open_brackets = content.count('[') - content.count(']')
         
-        # 检查是否有未闭合的字符串
+        # 检查是否有未闭合's characters串
         if content and content[-1] not in '",}]':
             content += '"'
         
@@ -498,10 +498,10 @@ class SimulationConfigGenerator:
         return content
     
     def _try_fix_config_json(self, content: str) -> Optional[Dict[str, Any]]:
-        """尝试修复配置JSON"""
+        """, attempting fix配置JSON"""
         import re
         
-        # 修复被截断的情况
+        # 修复被截断's情况
         content = self._fix_truncated_json(content)
         
         # 提取JSON部分
@@ -509,7 +509,7 @@ class SimulationConfigGenerator:
         if json_match:
             json_str = json_match.group()
             
-            # 移除字符串中的换行符
+            # 移除 characters串中's换行符
             def fix_string(match):
                 s = match.group(0)
                 s = s.replace('\n', ' ').replace('\r', ' ')
@@ -521,7 +521,7 @@ class SimulationConfigGenerator:
             try:
                 return json.loads(json_str)
             except:
-                # 尝试移除所有控制字符
+                # attempt移除所有控制 characters
                 json_str = re.sub(r'[\x00-\x1f\x7f-\x9f]', ' ', json_str)
                 json_str = re.sub(r'\s+', ' ', json_str)
                 try:
@@ -533,10 +533,10 @@ class SimulationConfigGenerator:
     
     def _generate_time_config(self, context: str, num_entities: int) -> Dict[str, Any]:
         """生成时间配置"""
-        # 使用配置的上下文截断长度
+        # 使用配置's上下文截断长度
         context_truncated = context[:self.TIME_CONFIG_CONTEXT_LENGTH]
         
-        # 计算最大允许值（80%的agent数）
+        # 计算最大允许值（80%'sagent数）
         max_agents_allowed = max(1, int(num_entities * 0.9))
         
         prompt = f"""基于以下模拟需求，生成时间模拟配置。
@@ -555,7 +555,7 @@ class SimulationConfigGenerator:
 - 23点后活跃度下降（活跃度系数0.5）
 - 一般规律：凌晨低活跃、早间渐增、工作时段中等、晚间高峰
 - **重要**：以下示例值仅供参考，你需要根据事件性质、参与群体特点来调整具体时段
-  - 例如：学生群体高峰可能是21-23点；媒体全天活跃；官方机构只在工作时间
+  - 例如：学生群体高峰可能是21-23点；媒体全天活跃；官方机构只after工作时间
   - 例如：突发热点可能导致深夜也有讨论，off_peak_hours 可适当缩短
 
 ### 返回JSON格式（不要markdown）
@@ -570,7 +570,7 @@ class SimulationConfigGenerator:
     "off_peak_hours": [0, 1, 2, 3, 4, 5],
     "morning_hours": [6, 7, 8],
     "work_hours": [9, 10, 11, 12, 13, 14, 15, 16, 17, 18],
-    "reasoning": "针对该事件的时间配置说明"
+    "reasoning": "针对该事件's时间配置说明"
 }}
 
 字段说明：
@@ -589,11 +589,11 @@ class SimulationConfigGenerator:
         try:
             return self._call_llm_with_retry(prompt, system_prompt)
         except Exception as e:
-            logger.warning(f"时间配置LLM生成失败: {e}, 使用默认配置")
+            logger.warning(f"Time config LLM generation failed: {e}, , using default config")
             return self._get_default_time_config(num_entities)
     
     def _get_default_time_config(self, num_entities: int) -> Dict[str, Any]:
-        """获取默认时间配置（中国人作息）"""
+        """retrieved默认时间配置（中国人作息）"""
         return {
             "total_simulation_hours": 72,
             "minutes_per_round": 60,  # 每轮1小时，加快时间流速
@@ -608,7 +608,7 @@ class SimulationConfigGenerator:
     
     def _parse_time_config(self, result: Dict[str, Any], num_entities: int) -> TimeSimulationConfig:
         """解析时间配置结果，并验证agents_per_hour值不超过总agent数"""
-        # 获取原始值
+        # retrieved原始值
         agents_per_hour_min = result.get("agents_per_hour_min", max(1, num_entities // 15))
         agents_per_hour_max = result.get("agents_per_hour_max", max(5, num_entities // 5))
         
@@ -649,7 +649,7 @@ class SimulationConfigGenerator:
     ) -> Dict[str, Any]:
         """生成事件配置"""
         
-        # 获取可用的实体类型列表，供 LLM 参考
+        # retrieved可用 entities类型列表，供 LLM 参考
         entity_types_available = list(set(
             e.get_entity_type() or "Unknown" for e in entities
         ))
@@ -668,12 +668,12 @@ class SimulationConfigGenerator:
             for t, examples in type_examples.items()
         ])
         
-        # 使用配置的上下文截断长度
+        # 使用配置's上下文截断长度
         context_truncated = context[:self.EVENT_CONFIG_CONTEXT_LENGTH]
         
         prompt = f"""基于以下模拟需求，生成事件配置。
 
-模拟需求: {simulation_requirement}
+Simulation requirement: {simulation_requirement}
 
 {context_truncated}
 
@@ -686,7 +686,7 @@ class SimulationConfigGenerator:
 - 描述舆论发展方向
 - 设计初始帖子内容，**每个帖子必须指定 poster_type（发布者类型）**
 
-**重要**: poster_type 必须从上面的"可用实体类型"中选择，这样初始帖子才能分配给合适的 Agent 发布。
+**重要**: poster_type 必须从上面's"可用实体类型"中选择，这样初始帖子才能分配给合适's Agent 发布。
 例如：官方声明应由 Official/University 类型发布，新闻由 MediaOutlet 发布，学生观点由 Student 发布。
 
 返回JSON格式（不要markdown）：
@@ -705,12 +705,12 @@ class SimulationConfigGenerator:
         try:
             return self._call_llm_with_retry(prompt, system_prompt)
         except Exception as e:
-            logger.warning(f"事件配置LLM生成失败: {e}, 使用默认配置")
+            logger.warning(f"Event config LLM generation failed: {e}, , using default config")
             return {
                 "hot_topics": [],
                 "narrative_direction": "",
                 "initial_posts": [],
-                "reasoning": "使用默认配置"
+                "reasoning": ", using default config"
             }
     
     def _parse_event_config(self, result: Dict[str, Any]) -> EventConfig:
@@ -728,9 +728,9 @@ class SimulationConfigGenerator:
         agent_configs: List[AgentActivityConfig]
     ) -> EventConfig:
         """
-        为初始帖子分配合适的发布者 Agent
+        Assigning appropriate publisher agents to initial posts
         
-        根据每个帖子的 poster_type 匹配最合适的 agent_id
+        根据每个帖子's poster_type 匹配最合适's agent_id
         """
         if not event_config.initial_posts:
             return event_config
@@ -743,7 +743,7 @@ class SimulationConfigGenerator:
                 agents_by_type[etype] = []
             agents_by_type[etype].append(agent)
         
-        # 类型映射表（处理 LLM 可能输出的不同格式）
+        # 类型映射表（处理 LLM 可能输出's不同 format)
         type_aliases = {
             "official": ["official", "university", "governmentagency", "government"],
             "university": ["university", "official"],
@@ -755,7 +755,7 @@ class SimulationConfigGenerator:
             "person": ["person", "student", "alumni"],
         }
         
-        # 记录每种类型已使用的 agent 索引，避免重复使用同一个 agent
+        # 记录每种类型已使用's agent 索引，避免重复使用同一个 agent
         used_indices: Dict[str, int] = {}
         
         updated_posts = []
@@ -763,7 +763,7 @@ class SimulationConfigGenerator:
             poster_type = post.get("poster_type", "").lower()
             content = post.get("content", "")
             
-            # 尝试找到匹配的 agent
+            # attempt找到匹配's agent
             matched_agent_id = None
             
             # 1. 直接匹配
@@ -786,11 +786,11 @@ class SimulationConfigGenerator:
                     if matched_agent_id is not None:
                         break
             
-            # 3. 如果仍未找到，使用影响力最高的 agent
+            # 3. 如果仍未找到，使用影响力最高's agent
             if matched_agent_id is None:
-                logger.warning(f"未找到类型 '{poster_type}' 的匹配 Agent，使用影响力最高的 Agent")
+                logger.warning(f"No matching agent found for type '{poster_type}' , using the agent with highest influence")
                 if agent_configs:
-                    # 按影响力排序，选择影响力最高的
+                    # 按影响力排序，选择影响力最高's
                     sorted_agents = sorted(agent_configs, key=lambda a: a.influence_weight, reverse=True)
                     matched_agent_id = sorted_agents[0].agent_id
                 else:
@@ -802,7 +802,7 @@ class SimulationConfigGenerator:
                 "poster_agent_id": matched_agent_id
             })
             
-            logger.info(f"初始帖子分配: poster_type='{poster_type}' -> agent_id={matched_agent_id}")
+            logger.info(f"Initial post assignment: poster_type='{poster_type}' -> agent_id={matched_agent_id}")
         
         event_config.initial_posts = updated_posts
         return event_config
@@ -816,7 +816,7 @@ class SimulationConfigGenerator:
     ) -> List[AgentActivityConfig]:
         """分批生成Agent配置"""
         
-        # 构建实体信息（使用配置的摘要长度）
+        # 构建实体信息（使用配置's摘要长度）
         entity_list = []
         summary_len = self.AGENT_SUMMARY_LENGTH
         for i, e in enumerate(entities):
@@ -827,9 +827,9 @@ class SimulationConfigGenerator:
                 "summary": e.summary[:summary_len] if e.summary else ""
             })
         
-        prompt = f"""基于以下信息，为每个实体生成社交媒体活动配置。
+        prompt = f"""基于以下信息，为每 entities生成社交媒体活动配置。
 
-模拟需求: {simulation_requirement}
+Simulation requirement: {simulation_requirement}
 
 ## 实体列表
 ```json
@@ -837,7 +837,7 @@ class SimulationConfigGenerator:
 ```
 
 ## 任务
-为每个实体生成活动配置，注意：
+为每 entities生成活动配置，注意：
 - **时间符合中国人作息**：凌晨0-5点几乎不活动，晚间19-22点最活跃
 - **官方机构**（University/GovernmentAgency）：活跃度低(0.1-0.3)，工作时间(9-17)活动，响应慢(60-240分钟)，影响力高(2.5-3.0)
 - **媒体**（MediaOutlet）：活跃度中(0.4-0.6)，全天活动(8-23)，响应快(5-30分钟)，影响力高(2.0-2.5)
@@ -869,7 +869,7 @@ class SimulationConfigGenerator:
             result = self._call_llm_with_retry(prompt, system_prompt)
             llm_configs = {cfg["agent_id"]: cfg for cfg in result.get("agent_configs", [])}
         except Exception as e:
-            logger.warning(f"Agent配置批次LLM生成失败: {e}, 使用规则生成")
+            logger.warning(f"Agent config batch LLM generation failed: {e}, using rule-based generation")
             llm_configs = {}
         
         # 构建AgentActivityConfig对象
@@ -878,7 +878,7 @@ class SimulationConfigGenerator:
             agent_id = start_idx + i
             cfg = llm_configs.get(agent_id, {})
             
-            # 如果LLM没有生成，使用规则生成
+            # 如果LLM没有生成，using rule-based generation
             if not cfg:
                 cfg = self._generate_agent_config_by_rule(entity)
             
@@ -902,7 +902,7 @@ class SimulationConfigGenerator:
         return configs
     
     def _generate_agent_config_by_rule(self, entity: EntityNode) -> Dict[str, Any]:
-        """基于规则生成单个Agent配置（中国人作息）"""
+        """基于规则生成单 agent configurations（中国人作息）"""
         entity_type = (entity.get_entity_type() or "Unknown").lower()
         
         if entity_type in ["university", "governmentagency", "ngo"]:

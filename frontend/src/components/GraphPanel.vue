@@ -4,11 +4,11 @@
       <span class="panel-title">Graph Relationship Visualization</span>
       <!-- 顶部工具栏 (Internal Top Right) -->
       <div class="header-tools">
-        <button class="tool-btn" @click="$emit('refresh')" :disabled="loading" title="刷新图谱">
+        <button class="tool-btn" @click="$emit('refresh')" :disabled="loading" title="Refresh Graph">
           <span class="icon-refresh" :class="{ 'spinning': loading }">↻</span>
           <span class="btn-text">Refresh</span>
         </button>
-        <button class="tool-btn" @click="$emit('toggle-maximize')" title="最大化/还原">
+        <button class="tool-btn" @click="$emit('toggle-maximize')" title="Maximize/Restore">
           <span class="icon-maximize">⛶</span>
         </button>
       </div>
@@ -27,7 +27,7 @@
               <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-4.04z" />
             </svg>
           </div>
-          {{ isSimulating ? 'GraphRAG长短期记忆实时更新中' : '实时更新中...' }}
+          {{ isSimulating ? 'GraphRAG memory updating in real-time' : 'Updating in real-time...' }}
         </div>
         
         <!-- 模拟结束后的提示 -->
@@ -39,8 +39,8 @@
               <line x1="12" y1="8" x2="12.01" y2="8"></line>
             </svg>
           </div>
-          <span class="hint-text">还有少量内容处理中，建议稍后手动刷新图谱</span>
-          <button class="hint-close-btn" @click="dismissFinishedHint" title="关闭提示">
+          <span class="hint-text">Some content is still processing. Try refreshing the graph shortly.</span>
+          <button class="hint-close-btn" @click="dismissFinishedHint" title="Dismiss">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="18" y1="6" x2="6" y2="18"></line>
               <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -203,13 +203,13 @@
       <!-- 加载状态 -->
       <div v-else-if="loading" class="graph-state">
         <div class="loading-spinner"></div>
-        <p>图谱数据加载中...</p>
+        <p>Loading graph data...</p>
       </div>
       
       <!-- 等待/空状态 -->
       <div v-else class="graph-state">
         <div class="empty-icon">❖</div>
-        <p class="empty-text">等待本体生成...</p>
+        <p class="empty-text">Waiting for ontology generation...</p>
       </div>
     </div>
 
@@ -224,13 +224,21 @@
       </div>
     </div>
     
-    <!-- 显示边标签开关 -->
-    <div v-if="graphData" class="edge-labels-toggle">
-      <label class="toggle-switch">
-        <input type="checkbox" v-model="showEdgeLabels" />
-        <span class="slider"></span>
-      </label>
-      <span class="toggle-label">Show Edge Labels</span>
+    <div v-if="graphData" class="graph-toggles">
+      <div class="toggle-row">
+        <label class="toggle-switch">
+          <input type="checkbox" v-model="showEdgeLabels" />
+          <span class="slider"></span>
+        </label>
+        <span class="toggle-label">Edge Labels</span>
+      </div>
+      <div class="toggle-row">
+        <label class="toggle-switch">
+          <input type="checkbox" v-model="hoverFocusEnabled" />
+          <span class="slider"></span>
+        </label>
+        <span class="toggle-label">Hover Focus</span>
+      </div>
     </div>
   </div>
 </template>
@@ -251,7 +259,8 @@ const emit = defineEmits(['refresh', 'toggle-maximize'])
 const graphContainer = ref(null)
 const graphSvg = ref(null)
 const selectedItem = ref(null)
-const showEdgeLabels = ref(true) // 默认显示边标签
+const showEdgeLabels = ref(false) // Off by default for performance
+const hoverFocusEnabled = ref(true) // Hover focus+context
 const expandedSelfLoops = ref(new Set()) // 展开的自环项
 const showSimulationFinishedHint = ref(false) // 模拟结束后的提示
 const wasSimulating = ref(false) // 追踪之前是否在模拟中
@@ -468,6 +477,20 @@ const renderGraph = () => {
   entityTypes.value.forEach(t => colorMap[t.name] = t.color)
   const getColor = (type) => colorMap[type] || '#999'
 
+  // Compute degree (connection count) for each node for sizing
+  const degreeMap = {}
+  edges.forEach(e => {
+    const sid = typeof e.source === 'object' ? e.source.id : e.source
+    const tid = typeof e.target === 'object' ? e.target.id : e.target
+    degreeMap[sid] = (degreeMap[sid] || 0) + 1
+    degreeMap[tid] = (degreeMap[tid] || 0) + 1
+  })
+  const maxDegree = Math.max(1, ...Object.values(degreeMap))
+  const getNodeRadius = (d) => {
+    const degree = degreeMap[d.id] || 1
+    return 7 + (degree / maxDegree) * 18 // range: 7-25px
+  }
+
   // Simulation - 根据边数量动态调整节点间距
   const simulation = d3.forceSimulation(nodes)
     .force('link', d3.forceLink(edges).id(d => d.id).distance(d => {
@@ -479,7 +502,7 @@ const renderGraph = () => {
     }))
     .force('charge', d3.forceManyBody().strength(-400))
     .force('center', d3.forceCenter(width / 2, height / 2))
-    .force('collide', d3.forceCollide(50))
+    .force('collide', d3.forceCollide(d => getNodeRadius(d) + 30))
     // 添加向中心的引力，让独立的节点群聚集到中心区域
     .force('x', d3.forceX(width / 2).strength(0.04))
     .force('y', d3.forceY(height / 2).strength(0.04))
@@ -487,10 +510,14 @@ const renderGraph = () => {
   currentSimulation = simulation
 
   const g = svg.append('g')
-  
+
+  const defs = svg.append('defs')
+
   // Zoom
+  let currentZoomScale = 1
   svg.call(d3.zoom().extent([[0, 0], [width, height]]).scaleExtent([0.1, 4]).on('zoom', (event) => {
     g.attr('transform', event.transform)
+    currentZoomScale = event.transform.k
   }))
 
   // Links - 使用 path 支持曲线
@@ -571,18 +598,20 @@ const renderGraph = () => {
   const link = linkGroup.selectAll('path')
     .data(edges)
     .enter().append('path')
-    .attr('stroke', '#C0C0C0')
-    .attr('stroke-width', 1.5)
+    .attr('stroke', 'rgba(255,255,255,0.12)')
+    .attr('stroke-width', d => {
+      const total = d.pairTotal || 1
+      return total > 3 ? 2 : total > 1 ? 1.5 : 0.8
+    })
     .attr('fill', 'none')
     .style('cursor', 'pointer')
+    .style('transition', 'opacity 0.2s')
     .on('click', (event, d) => {
       event.stopPropagation()
-      // 重置之前选中边的样式
-      linkGroup.selectAll('path').attr('stroke', '#C0C0C0').attr('stroke-width', 1.5)
-      linkLabelBg.attr('fill', 'rgba(255,255,255,0.95)')
-      linkLabels.attr('fill', '#666')
-      // 高亮当前选中的边
-      d3.select(event.target).attr('stroke', '#3498db').attr('stroke-width', 3)
+      linkGroup.selectAll('path').attr('stroke', 'rgba(255,255,255,0.12)')
+      linkLabelBg.attr('fill', 'rgba(10,10,20,0.8)')
+      linkLabels.attr('fill', 'rgba(255,255,255,0.35)')
+      d3.select(event.target).attr('stroke', '#60a5fa').attr('stroke-width', 2.5)
       
       selectedItem.value = {
         type: 'edge',
@@ -594,7 +623,7 @@ const renderGraph = () => {
   const linkLabelBg = linkGroup.selectAll('rect')
     .data(edges)
     .enter().append('rect')
-    .attr('fill', 'rgba(255,255,255,0.95)')
+    .attr('fill', 'rgba(10,10,20,0.8)')
     .attr('rx', 3)
     .attr('ry', 3)
     .style('cursor', 'pointer')
@@ -602,9 +631,9 @@ const renderGraph = () => {
     .style('display', showEdgeLabels.value ? 'block' : 'none')
     .on('click', (event, d) => {
       event.stopPropagation()
-      linkGroup.selectAll('path').attr('stroke', '#C0C0C0').attr('stroke-width', 1.5)
-      linkLabelBg.attr('fill', 'rgba(255,255,255,0.95)')
-      linkLabels.attr('fill', '#666')
+      linkGroup.selectAll('path').attr('stroke', 'rgba(255,255,255,0.12)')
+      linkLabelBg.attr('fill', 'rgba(10,10,20,0.8)')
+      linkLabels.attr('fill', 'rgba(255,255,255,0.4)')
       // 高亮对应的边
       link.filter(l => l === d).attr('stroke', '#3498db').attr('stroke-width', 3)
       d3.select(event.target).attr('fill', 'rgba(52, 152, 219, 0.1)')
@@ -620,13 +649,13 @@ const renderGraph = () => {
     .data(edges)
     .enter().append('text')
     .text(d => d.name)
-    .attr('font-size', '9px')
-    .attr('fill', '#666')
+    .attr('font-size', '8px')
+    .attr('fill', 'rgba(255,255,255,0.35)')
     .attr('text-anchor', 'middle')
     .attr('dominant-baseline', 'middle')
     .style('cursor', 'pointer')
     .style('pointer-events', 'all')
-    .style('font-family', 'system-ui, sans-serif')
+    .style('font-family', "'JetBrains Mono', monospace")
     .style('display', showEdgeLabels.value ? 'block' : 'none')
     .on('click', (event, d) => {
       event.stopPropagation()
@@ -650,14 +679,15 @@ const renderGraph = () => {
   // Nodes group
   const nodeGroup = g.append('g').attr('class', 'nodes')
   
-  // Node circles
-  const node = nodeGroup.selectAll('circle')
+  // Node circles — sized by connection count
+  const node = nodeGroup.selectAll('.node-circle')
     .data(nodes)
     .enter().append('circle')
-    .attr('r', 10)
+    .attr('class', 'node-circle')
+    .attr('r', d => getNodeRadius(d))
     .attr('fill', d => getColor(d.type))
-    .attr('stroke', '#fff')
-    .attr('stroke-width', 2.5)
+    .attr('stroke', 'rgba(255,255,255,0.15)')
+    .attr('stroke-width', 1.5)
     .style('cursor', 'pointer')
     .call(d3.drag()
       .on('start', (event, d) => {
@@ -697,15 +727,15 @@ const renderGraph = () => {
     )
     .on('click', (event, d) => {
       event.stopPropagation()
-      // 重置所有节点样式
-      node.attr('stroke', '#fff').attr('stroke-width', 2.5)
-      linkGroup.selectAll('path').attr('stroke', '#C0C0C0').attr('stroke-width', 1.5)
-      // 高亮选中节点
-      d3.select(event.target).attr('stroke', '#E91E63').attr('stroke-width', 4)
-      // 高亮与此节点相连的边
+      // Reset all node styles
+      node.attr('stroke', 'rgba(255,255,255,0.15)').attr('stroke-width', 1.5)
+      linkGroup.selectAll('path').attr('stroke', 'rgba(255,255,255,0.12)')
+      // Highlight selected node
+      d3.select(event.target).attr('stroke', '#fff').attr('stroke-width', 2.5)
+      // Highlight connected edges
       link.filter(l => l.source.id === d.id || l.target.id === d.id)
-        .attr('stroke', '#E91E63')
-        .attr('stroke-width', 2.5)
+        .attr('stroke', 'rgba(255,255,255,0.5)')
+        .attr('stroke-width', 2)
       
       selectedItem.value = {
         type: 'node',
@@ -715,28 +745,67 @@ const renderGraph = () => {
       }
     })
     .on('mouseenter', (event, d) => {
-      if (!selectedItem.value || selectedItem.value.data?.uuid !== d.rawData.uuid) {
-        d3.select(event.target).attr('stroke', '#333').attr('stroke-width', 3)
-      }
+      if (!hoverFocusEnabled.value) return
+      // Focus+context: highlight this node and its connections, fade the rest
+      const connectedIds = new Set([d.id])
+      edges.forEach(e => {
+        const sid = typeof e.source === 'object' ? e.source.id : e.source
+        const tid = typeof e.target === 'object' ? e.target.id : e.target
+        if (sid === d.id) connectedIds.add(tid)
+        if (tid === d.id) connectedIds.add(sid)
+      })
+
+      node.style('opacity', n => connectedIds.has(n.id) ? 1 : 0.15)
+      nodeLabels.style('opacity', n => connectedIds.has(n.id) ? 1 : 0.1)
+      link.style('opacity', e => {
+        const sid = typeof e.source === 'object' ? e.source.id : e.source
+        const tid = typeof e.target === 'object' ? e.target.id : e.target
+        return (sid === d.id || tid === d.id) ? 1 : 0.06
+      })
+      linkLabels.style('opacity', e => {
+        const sid = typeof e.source === 'object' ? e.source.id : e.source
+        const tid = typeof e.target === 'object' ? e.target.id : e.target
+        return (sid === d.id || tid === d.id) ? 1 : 0.06
+      })
+      linkLabelBg.style('opacity', e => {
+        const sid = typeof e.source === 'object' ? e.source.id : e.source
+        const tid = typeof e.target === 'object' ? e.target.id : e.target
+        return (sid === d.id || tid === d.id) ? 1 : 0.06
+      })
+
+      d3.select(event.target).attr('stroke', 'rgba(255,255,255,0.6)').attr('stroke-width', 2)
     })
     .on('mouseleave', (event, d) => {
+      if (!hoverFocusEnabled.value) return
+      // Restore everything
+      node.style('opacity', 1)
+      nodeLabels.style('opacity', 1)
+      link.style('opacity', 1)
+      linkLabels.style('opacity', 1)
+      linkLabelBg.style('opacity', 1)
+
       if (!selectedItem.value || selectedItem.value.data?.uuid !== d.rawData.uuid) {
-        d3.select(event.target).attr('stroke', '#fff').attr('stroke-width', 2.5)
+        d3.select(event.target).attr('stroke', 'rgba(255,255,255,0.15)').attr('stroke-width', 1.5)
       }
     })
 
-  // Node Labels
+  // Node Labels — bigger nodes get longer labels
   const nodeLabels = nodeGroup.selectAll('text')
     .data(nodes)
     .enter().append('text')
-    .text(d => d.name.length > 8 ? d.name.substring(0, 8) + '…' : d.name)
-    .attr('font-size', '11px')
-    .attr('fill', '#333')
-    .attr('font-weight', '500')
-    .attr('dx', 14)
+    .text(d => d.name)
+    .attr('font-size', d => getNodeRadius(d) > 18 ? '12px' : '10px')
+    .attr('fill', d => {
+      const degree = degreeMap[d.id] || 1
+      const alpha = 0.4 + (degree / maxDegree) * 0.5
+      return `rgba(255,255,255,${alpha})`
+    })
+    .attr('font-weight', d => getNodeRadius(d) > 15 ? '600' : '400')
+    .attr('dx', d => getNodeRadius(d) + 5)
     .attr('dy', 4)
     .style('pointer-events', 'none')
-    .style('font-family', 'system-ui, sans-serif')
+    .style('font-family', "'Space Grotesk', system-ui, sans-serif")
+    .style('transition', 'opacity 0.2s')
 
   simulation.on('tick', () => {
     // 更新曲线路径
@@ -776,10 +845,10 @@ const renderGraph = () => {
   // 点击空白处关闭详情面板
   svg.on('click', () => {
     selectedItem.value = null
-    node.attr('stroke', '#fff').attr('stroke-width', 2.5)
-    linkGroup.selectAll('path').attr('stroke', '#C0C0C0').attr('stroke-width', 1.5)
-    linkLabelBg.attr('fill', 'rgba(255,255,255,0.95)')
-    linkLabels.attr('fill', '#666')
+    node.attr('stroke', 'rgba(255,255,255,0.15)').attr('stroke-width', 1.5)
+    linkGroup.selectAll('path').attr('stroke', 'rgba(255,255,255,0.12)')
+    linkLabelBg.attr('fill', 'rgba(10,10,20,0.8)')
+    linkLabels.attr('fill', 'rgba(255,255,255,0.35)')
   })
 }
 
@@ -818,9 +887,9 @@ onUnmounted(() => {
   position: relative;
   width: 100%;
   height: 100%;
-  background-color: #FAFAFA;
-  background-image: radial-gradient(#D0D0D0 1.5px, transparent 1.5px);
-  background-size: 24px 24px;
+  background-color: #0a0a0f;
+  background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 32px 32px;
   overflow: hidden;
 }
 
@@ -834,14 +903,14 @@ onUnmounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: linear-gradient(to bottom, rgba(255,255,255,0.95), rgba(255,255,255,0));
+  background: linear-gradient(to bottom, rgba(10,10,15,0.9), transparent);
   pointer-events: none;
 }
 
 .panel-title {
   font-size: 14px;
   font-weight: 600;
-  color: #333;
+  color: rgba(255,255,255,0.7);
   pointer-events: auto;
 }
 
@@ -855,24 +924,25 @@ onUnmounted(() => {
 .tool-btn {
   height: 32px;
   padding: 0 12px;
-  border: 1px solid #E0E0E0;
-  background: #FFF;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.05);
   border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   cursor: pointer;
-  color: #666;
+  color: rgba(255,255,255,0.5);
   transition: all 0.2s;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+  box-shadow: none;
   font-size: 13px;
+  backdrop-filter: blur(8px);
 }
 
 .tool-btn:hover {
-  background: #F5F5F5;
-  color: #000;
-  border-color: #CCC;
+  background: rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.9);
+  border-color: rgba(255,255,255,0.2);
 }
 
 .tool-btn .btn-text {
@@ -902,13 +972,13 @@ onUnmounted(() => {
   left: 50%;
   transform: translate(-50%, -50%);
   text-align: center;
-  color: #999;
+  color: rgba(255,255,255,0.3);
 }
 
 .empty-icon {
   font-size: 48px;
   margin-bottom: 16px;
-  opacity: 0.2;
+  opacity: 0.15;
 }
 
 /* Entity Types Legend - Bottom Left */
@@ -916,28 +986,29 @@ onUnmounted(() => {
   position: absolute;
   bottom: 24px;
   left: 24px;
-  background: rgba(255,255,255,0.95);
+  background: rgba(20,20,30,0.85);
+  backdrop-filter: blur(12px);
   padding: 12px 16px;
   border-radius: 8px;
-  border: 1px solid #EAEAEA;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.3);
   z-index: 10;
 }
 
 .legend-title {
   display: block;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
-  color: #E91E63;
+  color: rgba(255,255,255,0.4);
   margin-bottom: 10px;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 1.5px;
 }
 
 .legend-items {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 16px;
+  gap: 8px 14px;
   max-width: 320px;
 }
 
@@ -945,13 +1016,13 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
-  color: #555;
+  font-size: 11px;
+  color: rgba(255,255,255,0.55);
 }
 
 .legend-dot {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   flex-shrink: 0;
 }
@@ -960,20 +1031,27 @@ onUnmounted(() => {
   white-space: nowrap;
 }
 
-/* Edge Labels Toggle - Top Right */
-.edge-labels-toggle {
+/* Graph Toggles - Top Right */
+.graph-toggles {
   position: absolute;
   top: 60px;
   right: 20px;
   display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: rgba(20,20,30,0.85);
+  backdrop-filter: blur(12px);
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+  z-index: 10;
+}
+
+.toggle-row {
+  display: flex;
   align-items: center;
   gap: 10px;
-  background: #FFF;
-  padding: 8px 14px;
-  border-radius: 20px;
-  border: 1px solid #E0E0E0;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-  z-index: 10;
 }
 
 .toggle-switch {
@@ -996,7 +1074,7 @@ onUnmounted(() => {
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: #E0E0E0;
+  background-color: rgba(255,255,255,0.12);
   border-radius: 22px;
   transition: 0.3s;
 }
@@ -1008,13 +1086,14 @@ onUnmounted(() => {
   width: 16px;
   left: 3px;
   bottom: 3px;
-  background-color: white;
+  background-color: #fff;
   border-radius: 50%;
   transition: 0.3s;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.4);
 }
 
 input:checked + .slider {
-  background-color: #7B2D8E;
+  background-color: #FF6B35;
 }
 
 input:checked + .slider:before {
@@ -1023,7 +1102,7 @@ input:checked + .slider:before {
 
 .toggle-label {
   font-size: 12px;
-  color: #666;
+  color: rgba(255,255,255,0.5);
 }
 
 /* Detail Panel - Right Side */
@@ -1033,12 +1112,13 @@ input:checked + .slider:before {
   right: 20px;
   width: 320px;
   max-height: calc(100% - 100px);
-  background: #FFF;
-  border: 1px solid #EAEAEA;
+  background: rgba(15,15,25,0.92);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,255,255,0.08);
   border-radius: 10px;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5);
   overflow: hidden;
-  font-family: 'Noto Sans SC', system-ui, sans-serif;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
   font-size: 13px;
   z-index: 20;
   display: flex;
@@ -1050,14 +1130,14 @@ input:checked + .slider:before {
   justify-content: space-between;
   align-items: center;
   padding: 14px 16px;
-  background: #FAFAFA;
-  border-bottom: 1px solid #EEE;
+  background: rgba(255,255,255,0.03);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
   flex-shrink: 0;
 }
 
 .detail-title {
   font-weight: 600;
-  color: #333;
+  color: rgba(255,255,255,0.85);
   font-size: 14px;
 }
 
@@ -1075,14 +1155,14 @@ input:checked + .slider:before {
   border: none;
   font-size: 20px;
   cursor: pointer;
-  color: #999;
+  color: rgba(255,255,255,0.3);
   line-height: 1;
   padding: 0;
   transition: color 0.2s;
 }
 
 .detail-close:hover {
-  color: #333;
+  color: rgba(255,255,255,0.8);
 }
 
 .detail-content {
@@ -1099,14 +1179,14 @@ input:checked + .slider:before {
 }
 
 .detail-label {
-  color: #888;
+  color: rgba(255,255,255,0.35);
   font-size: 12px;
   font-weight: 500;
   min-width: 80px;
 }
 
 .detail-value {
-  color: #333;
+  color: rgba(255,255,255,0.8);
   flex: 1;
   word-break: break-word;
 }
@@ -1114,24 +1194,24 @@ input:checked + .slider:before {
 .detail-value.uuid-text {
   font-family: 'JetBrains Mono', monospace;
   font-size: 11px;
-  color: #666;
+  color: rgba(255,255,255,0.4);
 }
 
 .detail-value.fact-text {
   line-height: 1.5;
-  color: #444;
+  color: rgba(255,255,255,0.65);
 }
 
 .detail-section {
   margin-top: 16px;
   padding-top: 14px;
-  border-top: 1px solid #F0F0F0;
+  border-top: 1px solid rgba(255,255,255,0.06);
 }
 
 .section-title {
   font-size: 12px;
   font-weight: 600;
-  color: #666;
+  color: rgba(255,255,255,0.4);
   margin-bottom: 10px;
 }
 
@@ -1147,19 +1227,19 @@ input:checked + .slider:before {
 }
 
 .property-key {
-  color: #888;
+  color: rgba(255,255,255,0.35);
   font-weight: 500;
   min-width: 90px;
 }
 
 .property-value {
-  color: #333;
+  color: rgba(255,255,255,0.75);
   flex: 1;
 }
 
 .summary-text {
   line-height: 1.6;
-  color: #444;
+  color: rgba(255,255,255,0.6);
   font-size: 12px;
 }
 
@@ -1172,11 +1252,11 @@ input:checked + .slider:before {
 .label-tag {
   display: inline-block;
   padding: 4px 12px;
-  background: #F5F5F5;
-  border: 1px solid #E0E0E0;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
   border-radius: 16px;
   font-size: 11px;
-  color: #555;
+  color: rgba(255,255,255,0.6);
 }
 
 .episodes-list {
@@ -1188,24 +1268,24 @@ input:checked + .slider:before {
 .episode-tag {
   display: inline-block;
   padding: 6px 10px;
-  background: #F8F8F8;
-  border: 1px solid #E8E8E8;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
   border-radius: 6px;
   font-family: 'JetBrains Mono', monospace;
   font-size: 10px;
-  color: #666;
+  color: rgba(255,255,255,0.5);
   word-break: break-all;
 }
 
 /* Edge relation header */
 .edge-relation-header {
-  background: #F8F8F8;
+  background: rgba(255,255,255,0.04);
   padding: 12px;
   border-radius: 8px;
   margin-bottom: 16px;
   font-size: 13px;
   font-weight: 500;
-  color: #333;
+  color: rgba(255,255,255,0.8);
   line-height: 1.5;
   word-break: break-word;
 }
@@ -1310,14 +1390,14 @@ input:checked + .slider:before {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: linear-gradient(135deg, #E8F5E9 0%, #F1F8E9 100%);
-  border: 1px solid #C8E6C9;
+  background: linear-gradient(135deg, rgba(46,125,50,0.1) 0%, rgba(46,125,50,0.06) 100%);
+  border: 1px solid rgba(46,125,50,0.2);
 }
 
 .self-loop-count {
   margin-left: auto;
   font-size: 11px;
-  color: #666;
+  color: rgba(255,255,255,0.45);
   background: rgba(255,255,255,0.8);
   padding: 2px 8px;
   border-radius: 10px;
@@ -1330,8 +1410,8 @@ input:checked + .slider:before {
 }
 
 .self-loop-item {
-  background: #FAFAFA;
-  border: 1px solid #EAEAEA;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.08);
   border-radius: 8px;
 }
 
@@ -1340,7 +1420,7 @@ input:checked + .slider:before {
   align-items: center;
   gap: 8px;
   padding: 10px 12px;
-  background: #F5F5F5;
+  background: rgba(255,255,255,0.04);
   cursor: pointer;
   transition: background 0.2s;
 }
@@ -1356,7 +1436,7 @@ input:checked + .slider:before {
 .self-loop-index {
   font-size: 10px;
   font-weight: 600;
-  color: #888;
+  color: rgba(255,255,255,0.35);
   background: #E0E0E0;
   padding: 2px 6px;
   border-radius: 4px;
@@ -1365,7 +1445,7 @@ input:checked + .slider:before {
 .self-loop-name {
   font-size: 12px;
   font-weight: 500;
-  color: #333;
+  color: rgba(255,255,255,0.8);
   flex: 1;
 }
 
@@ -1377,7 +1457,7 @@ input:checked + .slider:before {
   justify-content: center;
   font-size: 14px;
   font-weight: 600;
-  color: #888;
+  color: rgba(255,255,255,0.35);
   background: #E0E0E0;
   border-radius: 4px;
   transition: all 0.2s;
@@ -1385,12 +1465,12 @@ input:checked + .slider:before {
 
 .self-loop-item.expanded .self-loop-toggle {
   background: #D0D0D0;
-  color: #666;
+  color: rgba(255,255,255,0.45);
 }
 
 .self-loop-item-content {
   padding: 12px;
-  border-top: 1px solid #EAEAEA;
+  border-top: 1px solid rgba(255,255,255,0.08);
 }
 
 .self-loop-item-content .detail-row {

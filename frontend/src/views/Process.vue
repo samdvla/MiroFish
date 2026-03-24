@@ -2,12 +2,12 @@
   <div class="process-page">
     <!-- 顶部导航栏 -->
     <nav class="navbar">
-      <div class="nav-brand" @click="goHome">MIROFISH</div>
+      <div class="nav-brand" @click="goHome">MIROFISH <span class="nav-edition">EN</span></div>
       
-      <!-- 中间步骤指示器 -->
+      <!-- 中间Step指示器 -->
       <div class="nav-center">
         <div class="step-badge">STEP 01</div>
-        <div class="step-name">图谱构建</div>
+        <div class="step-name">Graph Build</div>
       </div>
 
       <div class="nav-status">
@@ -23,13 +23,13 @@
         <div class="panel-header">
           <div class="header-left">
             <span class="header-deco">◆</span>
-            <span class="header-title">实时知识图谱</span>
+            <span class="header-title">Live Knowledge Graph</span>
           </div>
           <div class="header-right">
             <template v-if="graphData">
-              <span class="stat-item">{{ graphData.node_count || graphData.nodes?.length || 0 }} 节点</span>
+              <span class="stat-item">{{ graphData.node_count || graphData.nodes?.length || 0 }} nodes</span>
               <span class="stat-divider">|</span>
-              <span class="stat-item">{{ graphData.edge_count || graphData.edges?.length || 0 }} 关系</span>
+              <span class="stat-item">{{ graphData.edge_count || graphData.edges?.length || 0 }} relations</span>
               <span class="stat-divider">|</span>
             </template>
             <div class="action-buttons">
@@ -53,7 +53,7 @@
               实时更新中...
             </div>
             
-            <!-- 节点/边详情面板 -->
+            <!-- nodes/边详情面板 -->
             <div v-if="selectedItem" class="detail-panel">
               <div class="detail-panel-header">
                 <span class="detail-title">{{ selectedItem.type === 'node' ? 'Node Details' : 'Relationship' }}</span>
@@ -63,7 +63,7 @@
                 <button class="detail-close" @click="closeDetailPanel">×</button>
               </div>
               
-              <!-- 节点详情 -->
+              <!-- nodes详情 -->
               <div v-if="selectedItem.type === 'node'" class="detail-content">
                 <div class="detail-row">
                   <span class="detail-label">Name:</span>
@@ -106,7 +106,7 @@
               
               <!-- 边详情 -->
               <div v-else class="detail-content">
-                <!-- 关系展示 -->
+                <!-- relations展示 -->
                 <div class="edge-relation">
                   <span class="edge-source">{{ selectedItem.data.source_name || selectedItem.data.source_node_name }}</span>
                   <span class="edge-arrow">→</span>
@@ -178,15 +178,15 @@
           <div v-else-if="currentPhase < 1" class="graph-waiting">
             <div class="waiting-icon">
               <svg viewBox="0 0 100 100" class="network-icon">
-                <circle cx="50" cy="20" r="8" fill="none" stroke="#000" stroke-width="1.5"/>
-                <circle cx="20" cy="60" r="8" fill="none" stroke="#000" stroke-width="1.5"/>
-                <circle cx="80" cy="60" r="8" fill="none" stroke="#000" stroke-width="1.5"/>
-                <circle cx="50" cy="80" r="8" fill="none" stroke="#000" stroke-width="1.5"/>
-                <line x1="50" y1="28" x2="25" y2="54" stroke="#000" stroke-width="1"/>
-                <line x1="50" y1="28" x2="75" y2="54" stroke="#000" stroke-width="1"/>
-                <line x1="28" y1="60" x2="72" y2="60" stroke="#000" stroke-width="1" stroke-dasharray="4"/>
-                <line x1="50" y1="72" x2="26" y2="66" stroke="#000" stroke-width="1"/>
-                <line x1="50" y1="72" x2="74" y2="66" stroke="#000" stroke-width="1"/>
+                <circle cx="50" cy="20" r="8" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+                <circle cx="20" cy="60" r="8" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+                <circle cx="80" cy="60" r="8" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+                <circle cx="50" cy="80" r="8" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+                <line x1="50" y1="28" x2="25" y2="54" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+                <line x1="50" y1="28" x2="75" y2="54" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+                <line x1="28" y1="60" x2="72" y2="60" stroke="rgba(255,255,255,0.3)" stroke-width="1" stroke-dasharray="4"/>
+                <line x1="50" y1="72" x2="26" y2="66" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+                <line x1="50" y1="72" x2="74" y2="66" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
               </svg>
             </div>
             <p class="waiting-text">等待本体生成</p>
@@ -200,7 +200,7 @@
               <div class="loading-ring"></div>
               <div class="loading-ring"></div>
             </div>
-            <p class="waiting-text">图谱构建中</p>
+            <p class="waiting-text">Graph Build中</p>
             <p class="waiting-hint">数据即将显示...</p>
           </div>
           
@@ -246,7 +246,7 @@
               <div class="detail-section">
                 <div class="detail-label">接口说明</div>
                 <div class="detail-content">
-                  上传文档后，LLM分析文档内容，自动生成适合舆论模拟的本体结构（实体类型 + 关系类型）
+                  上传文档后，LLM分析文档内容，自动生成适合舆论模拟的本体结构（实体类型 + relations类型）
                 </div>
               </div>
               
@@ -274,7 +274,7 @@
               </div>
               
               <div class="detail-section" v-if="projectData?.ontology">
-                <div class="detail-label">生成的关系类型 ({{ projectData.ontology.relation_types?.length || 0 }})</div>
+                <div class="detail-label">生成的relations类型 ({{ projectData.ontology.relation_types?.length || 0 }})</div>
                 <div class="relation-list">
                   <div 
                     v-for="(rel, idx) in projectData.ontology.relation_types?.slice(0, 5) || []" 
@@ -288,7 +288,7 @@
                     <span class="rel-target">{{ rel.target_type }}</span>
                   </div>
                   <div v-if="(projectData.ontology.relation_types?.length || 0) > 5" class="relation-more">
-                    +{{ projectData.ontology.relation_types.length - 5 }} 更多关系...
+                    +{{ projectData.ontology.relation_types.length - 5 }} 更多relations...
                   </div>
                 </div>
               </div>
@@ -300,12 +300,12 @@
             </div>
           </div>
 
-          <!-- 阶段2: 图谱构建 -->
+          <!-- 阶段2: Graph Build -->
           <div class="process-phase" :class="{ 'active': currentPhase === 1, 'completed': currentPhase > 1 }">
             <div class="phase-header">
               <span class="phase-num">02</span>
               <div class="phase-info">
-                <div class="phase-title">图谱构建</div>
+                <div class="phase-title">Graph Build</div>
                 <div class="phase-api">/api/graph/build</div>
               </div>
               <span class="phase-status" :class="getPhaseStatusClass(1)">
@@ -317,7 +317,7 @@
               <div class="detail-section">
                 <div class="detail-label">接口说明</div>
                 <div class="detail-content">
-                  基于生成的本体，将文档分块后调用 Zep API 构建知识图谱，提取实体和关系
+                  基于生成的本体，将文档分块后调用 Zep API 构建知识图谱，提取实体和relations
                 </div>
               </div>
               
@@ -343,11 +343,11 @@
                 <div class="build-result">
                   <div class="result-item">
                     <span class="result-value">{{ graphData.node_count }}</span>
-                    <span class="result-label">实体节点</span>
+                    <span class="result-label">实体nodes</span>
                   </div>
                   <div class="result-item">
                     <span class="result-value">{{ graphData.edge_count }}</span>
-                    <span class="result-label">关系边</span>
+                    <span class="result-label">relations边</span>
                   </div>
                   <div class="result-item">
                     <span class="result-value">{{ entityTypes.length }}</span>
@@ -364,7 +364,7 @@
               <span class="phase-num">03</span>
               <div class="phase-info">
                 <div class="phase-title">构建完成</div>
-                <div class="phase-api">准备进入下一步骤</div>
+                <div class="phase-api">准备进入下一Step</div>
               </div>
               <span class="phase-status" :class="getPhaseStatusClass(2)">
                 {{ getPhaseStatusText(2) }}
@@ -375,7 +375,7 @@
           <!-- 下一步按钮 -->
           <div class="next-step-section" v-if="currentPhase >= 2">
             <button class="next-step-btn" @click="goToNextStep" :disabled="currentPhase < 2">
-              进入环境搭建
+              进入Env Setup
               <span class="btn-arrow">→</span>
             </button>
           </div>
@@ -389,7 +389,7 @@
           </div>
           <div class="project-details" v-if="projectData">
             <div class="project-item">
-              <span class="item-label">项目名称</span>
+              <span class="item-label">Project Name</span>
               <span class="item-value">{{ projectData.name }}</span>
             </div>
             <div class="project-item">
@@ -432,15 +432,15 @@ const projectData = ref(null)
 const graphData = ref(null)
 const buildProgress = ref(null)
 const ontologyProgress = ref(null) // 本体生成进度
-const currentPhase = ref(-1) // -1: 上传中, 0: 本体生成中, 1: 图谱构建, 2: 完成
-const selectedItem = ref(null) // 选中的节点或边
+const currentPhase = ref(-1) // -1: 上传中, 0: 本体生成中, 1: Graph Build, 2: 完成
+const selectedItem = ref(null) // 选中的nodes或边
 const isFullScreen = ref(false)
 
 // DOM引用
 const graphContainer = ref(null)
 const graphSvg = ref(null)
 
-// 轮询定时器
+//  rounds询定时器
 let pollTimer = null
 
 // 计算属性
@@ -453,7 +453,7 @@ const statusClass = computed(() => {
 const statusText = computed(() => {
   if (error.value) return '构建失败'
   if (currentPhase.value >= 2) return '构建完成'
-  if (currentPhase.value === 1) return '图谱构建中'
+  if (currentPhase.value === 1) return 'Graph Build中'
   if (currentPhase.value === 0) return '本体生成中'
   return '初始化中'
 })
@@ -481,8 +481,8 @@ const goHome = () => {
 }
 
 const goToNextStep = () => {
-  // TODO: 进入环境搭建步骤
-  alert('环境搭建功能开发中...')
+  // TODO: 进入Env SetupStep
+  alert('Env Setup功能开发中...')
 }
 
 const toggleFullScreen = () => {
@@ -515,7 +515,7 @@ const formatDate = (dateStr) => {
   }
 }
 
-// 选中节点
+// 选中nodes
 const selectNode = (nodeData, color) => {
   selectedItem.value = {
     type: 'node',
@@ -569,7 +569,7 @@ const handleNewProject = async () => {
   const pending = getPendingUpload()
   
   if (!pending.isPending || pending.files.length === 0) {
-    error.value = '没有待上传的文件，请返回首页重新操作'
+    error.value = '没有待上传的files，请返回首页重新操作'
     loading.value = false
     return
   }
@@ -577,7 +577,7 @@ const handleNewProject = async () => {
   try {
     loading.value = true
     currentPhase.value = 0 // 本体生成阶段
-    ontologyProgress.value = { message: '正在上传文件并分析文档...' }
+    ontologyProgress.value = { message: '正在上传files并分析文档...' }
     
     // 构建 FormData
     const formDataObj = new FormData()
@@ -605,7 +605,7 @@ const handleNewProject = async () => {
       
       ontologyProgress.value = null
       
-      // 自动开始图谱构建
+      // 自动开始Graph Build
       await startBuildGraph()
     } else {
       error.value = response.error || '本体生成失败'
@@ -628,12 +628,12 @@ const loadProject = async () => {
       projectData.value = response.data
       updatePhaseByStatus(response.data.status)
       
-      // 自动开始图谱构建
+      // 自动开始Graph Build
       if (response.data.status === 'ontology_generated' && !response.data.graph_id) {
         await startBuildGraph()
       }
       
-      // 继续轮询构建中的任务
+      // Continue rounds询构建中的任务
       if (response.data.status === 'graph_building' && response.data.graph_build_task_id) {
         currentPhase.value = 1
         startPollingTask(response.data.graph_build_task_id)
@@ -680,37 +680,37 @@ const startBuildGraph = async () => {
     // 设置初始进度
     buildProgress.value = {
       progress: 0,
-      message: '正在启动图谱构建...'
+      message: '正在启动Graph Build...'
     }
     
     const response = await buildGraph({ project_id: currentProjectId.value })
     
     if (response.success) {
-      buildProgress.value.message = '图谱构建任务已启动...'
+      buildProgress.value.message = 'Graph Build任务已启动...'
       
-      // 保存 task_id 用于轮询
+      // 保存 task_id 用于 rounds询
       const taskId = response.data.task_id
       
-      // 启动图谱数据轮询（独立于任务状态轮询）
+      // 启动图谱数据 rounds询（独立于任务状态 rounds询）
       startGraphPolling()
       
-      // 启动任务状态轮询
+      // 启动任务状态 rounds询
       startPollingTask(taskId)
     } else {
-      error.value = response.error || '启动图谱构建失败'
+      error.value = response.error || '启动Graph Build失败'
       buildProgress.value = null
     }
   } catch (err) {
     console.error('Build graph error:', err)
-    error.value = '启动图谱构建失败: ' + (err.message || '未知错误')
+    error.value = '启动Graph Build失败: ' + (err.message || '未知错误')
     buildProgress.value = null
   }
 }
 
-// 图谱数据轮询定时器
+// 图谱数据 rounds询定时器
 let graphPollTimer = null
 
-// 启动图谱数据轮询
+// 启动图谱数据 rounds询
 const startGraphPolling = () => {
   // 立即获取一次
   fetchGraphData()
@@ -728,7 +728,7 @@ const refreshGraph = async () => {
   graphLoading.value = false
 }
 
-// 停止图谱数据轮询
+// 停止图谱数据 rounds询
 const stopGraphPolling = () => {
   if (graphPollTimer) {
     clearInterval(graphPollTimer)
@@ -769,12 +769,12 @@ const fetchGraphData = async () => {
   }
 }
 
-// 轮询任务状态
+//  rounds询任务状态
 const startPollingTask = (taskId) => {
   // 立即执行一次查询
   pollTaskStatus(taskId)
   
-  // 然后定时轮询
+  // 然后定时 rounds询
   pollTimer = setInterval(() => {
     pollTaskStatus(taskId)
   }, 2000)
@@ -797,7 +797,7 @@ const pollTaskStatus = async (taskId) => {
       console.log('Task status:', task.status, 'Progress:', task.progress)
       
       if (task.status === 'completed') {
-        console.log('✅ 图谱构建完成，正在加载完整数据...')
+        console.log('✅ Graph Build完成，Loading完整数据...')
         
         stopPolling()
         stopGraphPolling()
@@ -806,7 +806,7 @@ const pollTaskStatus = async (taskId) => {
         // 更新进度显示为完成状态
         buildProgress.value = {
           progress: 100,
-          message: '构建完成，正在加载图谱...'
+          message: '构建完成，Loading图谱...'
         }
         
         // 重新加载项目数据获取 graph_id
@@ -827,7 +827,7 @@ const pollTaskStatus = async (taskId) => {
       } else if (task.status === 'failed') {
         stopPolling()
         stopGraphPolling()
-        error.value = '图谱构建失败: ' + (task.error || '未知错误')
+        error.value = 'Graph Build失败: ' + (task.error || '未知错误')
         buildProgress.value = null
       }
     }
@@ -893,7 +893,7 @@ const renderGraph = () => {
   
   svg.selectAll('*').remove()
   
-  // 处理节点数据
+  // 处理nodes数据
   const nodesData = graphData.value.nodes || []
   const edgesData = graphData.value.edges || []
   
@@ -909,7 +909,7 @@ const renderGraph = () => {
     return
   }
   
-  // 创建节点映射用于查找名称
+  // 创建nodes映射用于查找名称
   const nodeMap = {}
   nodesData.forEach(n => {
     nodeMap[n.uuid] = n
@@ -922,7 +922,7 @@ const renderGraph = () => {
     rawData: n // 保存原始数据
   }))
   
-  // 创建节点ID集合用于过滤有效边
+  // 创建nodesID集合用于过滤有效边
   const nodeIds = new Set(nodes.map(n => n.id))
   
   const edges = edgesData
@@ -1001,7 +1001,7 @@ const renderGraph = () => {
     .attr('text-anchor', 'middle')
     .text(d => d.type.length > 15 ? d.type.substring(0, 12) + '...' : d.type)
   
-  // 绘制节点
+  // 绘制nodes
   const node = g.append('g')
     .attr('class', 'nodes')
     .selectAll('g')
@@ -1093,17 +1093,17 @@ onUnmounted(() => {
 <style scoped>
 /* 变量 */
 :root {
-  --black: #000000;
-  --white: #FFFFFF;
+  --black: #e0e0e0;
+  --white: #0a0a0f;
   --orange: #FF6B35;
-  --gray-light: #F5F5F5;
-  --gray-border: #E0E0E0;
-  --gray-text: #666666;
+  --gray-light: #151520;
+  --gray-border: rgba(255,255,255,0.08);
+  --gray-text: rgba(255,255,255,0.45);
 }
 
 .process-page {
   min-height: 100vh;
-  background: var(--white);
+  background: #0a0a0f;
   font-family: 'JetBrains Mono', 'Noto Sans SC', monospace;
   overflow: hidden; /* Prevent body scroll in fullscreen */
 }
@@ -1131,6 +1131,18 @@ onUnmounted(() => {
 
 .nav-brand:hover {
   opacity: 0.8;
+}
+
+.nav-edition {
+  font-size: 0.55rem;
+  font-weight: 600;
+  background: rgba(255,255,255,0.15);
+  padding: 2px 6px;
+  border-radius: 3px;
+  margin-left: 8px;
+  letter-spacing: 1.5px;
+  vertical-align: middle;
+  color: rgba(255,255,255,0.6);
 }
 
 .nav-center {
@@ -1191,7 +1203,7 @@ onUnmounted(() => {
 
 .status-text {
   font-size: 0.75rem;
-  color: #999;
+  color: rgba(255,255,255,0.35);
 }
 
 /* 主内容区 */
@@ -1199,6 +1211,8 @@ onUnmounted(() => {
   display: flex;
   height: calc(100vh - 56px);
   position: relative;
+  background: #0a0a0f;
+  gap: 0;
 }
 
 /* 左侧面板 - 50% default */
@@ -1207,9 +1221,9 @@ onUnmounted(() => {
   flex: none; /* Fixed width initially */
   display: flex;
   flex-direction: column;
-  border-right: 1px solid #E0E0E0;
+  border-right: 1px solid rgba(255,255,255,0.06);
   transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-  background: #fff;
+  background: #0a0a0f;
   z-index: 5;
 }
 
@@ -1223,8 +1237,8 @@ onUnmounted(() => {
   align-items: center;
   justify-content: space-between;
   padding: 12px 24px;
-  border-bottom: 1px solid #E0E0E0;
-  background: #fff;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  background: #0a0a0f;
   height: 50px;
 }
 
@@ -1250,7 +1264,7 @@ onUnmounted(() => {
   align-items: center;
   gap: 16px;
   font-size: 0.75rem;
-  color: #666;
+  color: rgba(255,255,255,0.45);
 }
 
 .stat-item {
@@ -1261,11 +1275,11 @@ onUnmounted(() => {
 
 .stat-val {
   font-weight: 600;
-  color: #333;
+  color: rgba(255,255,255,0.85);
 }
 
 .stat-divider {
-  color: #eee;
+  color: rgba(255,255,255,0.1);
 }
 
 .action-buttons {
@@ -1284,13 +1298,13 @@ onUnmounted(() => {
   border: 1px solid transparent;
   cursor: pointer;
   transition: all 0.2s;
-  color: #666;
+  color: rgba(255,255,255,0.45);
   border-radius: 2px;
 }
 
 .action-btn:hover:not(:disabled) {
-  background: #F5F5F5;
-  color: #000;
+  background: rgba(255,255,255,0.06);
+  color: rgba(255,255,255,0.9);
 }
 
 .action-btn:disabled {
@@ -1345,7 +1359,7 @@ onUnmounted(() => {
 .loading-ring:nth-child(1) {
   width: 80px;
   height: 80px;
-  border-top-color: #000;
+  border-top-color: rgba(255,255,255,0.9);
 }
 
 .loading-ring:nth-child(2) {
@@ -1362,7 +1376,7 @@ onUnmounted(() => {
   height: 40px;
   top: 20px;
   left: 20px;
-  border-bottom-color: #666;
+  border-bottom-color: rgba(255,255,255,0.45);
   animation-delay: 0.4s;
 }
 
@@ -1373,13 +1387,13 @@ onUnmounted(() => {
 .loading-text,
 .waiting-text {
   font-size: 0.9rem;
-  color: #333;
+  color: rgba(255,255,255,0.85);
   margin: 0 0 8px;
 }
 
 .waiting-hint {
   font-size: 0.8rem;
-  color: #999;
+  color: rgba(255,255,255,0.35);
   margin: 0;
 }
 
@@ -1427,16 +1441,16 @@ onUnmounted(() => {
   animation: pulse 1s infinite;
 }
 
-/* 节点/边详情面板 */
+/* nodes/边详情面板 */
 .detail-panel {
   position: absolute;
   top: 16px;
   right: 16px;
   width: 320px;
   max-height: calc(100% - 32px);
-  background: #fff;
-  border: 1px solid #E0E0E0;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  background: #0a0a0f;
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -1448,14 +1462,14 @@ onUnmounted(() => {
   align-items: center;
   gap: 10px;
   padding: 12px 16px;
-  background: #FAFAFA;
-  border-bottom: 1px solid #E0E0E0;
+  background: rgba(255,255,255,0.03);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
 }
 
 .detail-title {
   font-size: 0.9rem;
   font-weight: 600;
-  color: #333;
+  color: rgba(255,255,255,0.85);
 }
 
 .detail-badge {
@@ -1475,13 +1489,13 @@ onUnmounted(() => {
   background: none;
   border: none;
   font-size: 1.2rem;
-  color: #999;
+  color: rgba(255,255,255,0.35);
   cursor: pointer;
   transition: color 0.2s;
 }
 
 .detail-close:hover {
-  color: #333;
+  color: rgba(255,255,255,0.85);
 }
 
 .detail-content {
@@ -1498,21 +1512,21 @@ onUnmounted(() => {
 
 .detail-label {
   font-size: 0.8rem;
-  color: #999;
+  color: rgba(255,255,255,0.35);
   min-width: 70px;
   flex-shrink: 0;
 }
 
 .detail-value {
   font-size: 0.85rem;
-  color: #333;
+  color: rgba(255,255,255,0.85);
   word-break: break-word;
 }
 
 .detail-value.uuid {
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.75rem;
-  color: #666;
+  color: rgba(255,255,255,0.45);
 }
 
 .detail-section {
@@ -1522,10 +1536,10 @@ onUnmounted(() => {
 .detail-summary {
   margin: 8px 0 0 0;
   font-size: 0.85rem;
-  color: #333;
+  color: rgba(255,255,255,0.85);
   line-height: 1.6;
   padding: 10px;
-  background: #F9F9F9;
+  background: rgba(255,255,255,0.03);
   border-left: 3px solid #FF6B35;
 }
 
@@ -1538,12 +1552,12 @@ onUnmounted(() => {
 .label-tag {
   padding: 2px 8px;
   font-size: 0.75rem;
-  background: #F0F0F0;
-  border: 1px solid #E0E0E0;
-  color: #666;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.45);
 }
 
-/* 边详情关系展示 */
+/* 边详情relations展示 */
 .edge-relation {
   display: flex;
   align-items: center;
@@ -1551,19 +1565,19 @@ onUnmounted(() => {
   gap: 8px;
   margin-bottom: 16px;
   padding: 12px;
-  background: #F9F9F9;
-  border: 1px solid #E0E0E0;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
 }
 
 .edge-source,
 .edge-target {
   font-size: 0.85rem;
   font-weight: 500;
-  color: #333;
+  color: rgba(255,255,255,0.85);
 }
 
 .edge-arrow {
-  color: #999;
+  color: rgba(255,255,255,0.35);
 }
 
 .edge-type {
@@ -1575,24 +1589,24 @@ onUnmounted(() => {
 
 .detail-value.highlight {
   font-weight: 600;
-  color: #000;
+  color: rgba(255,255,255,0.9);
 }
 
 .detail-subtitle {
   font-size: 0.9rem;
   font-weight: 600;
-  color: #333;
+  color: rgba(255,255,255,0.85);
   margin: 16px 0 12px 0;
   padding-bottom: 8px;
-  border-bottom: 1px solid #E0E0E0;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
 }
 
 /* Properties 属性列表 */
 .properties-list {
   margin-top: 8px;
   padding: 10px;
-  background: #F9F9F9;
-  border: 1px solid #E0E0E0;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
 }
 
 .property-item {
@@ -1606,13 +1620,13 @@ onUnmounted(() => {
 }
 
 .property-key {
-  color: #666;
+  color: rgba(255,255,255,0.45);
   margin-right: 8px;
   font-family: 'JetBrains Mono', monospace;
 }
 
 .property-value {
-  color: #333;
+  color: rgba(255,255,255,0.85);
   word-break: break-word;
 }
 
@@ -1629,9 +1643,9 @@ onUnmounted(() => {
   padding: 6px 10px;
   font-size: 0.75rem;
   font-family: 'JetBrains Mono', monospace;
-  background: #F0F0F0;
-  border: 1px solid #E0E0E0;
-  color: #666;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.45);
   word-break: break-all;
 }
 
@@ -1647,8 +1661,8 @@ onUnmounted(() => {
   flex-wrap: wrap;
   gap: 16px;
   padding: 12px 24px;
-  border-top: 1px solid #E0E0E0;
-  background: #FAFAFA;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.03);
 }
 
 .legend-item {
@@ -1665,11 +1679,11 @@ onUnmounted(() => {
 }
 
 .legend-label {
-  color: #333;
+  color: rgba(255,255,255,0.85);
 }
 
 .legend-count {
-  color: #999;
+  color: rgba(255,255,255,0.35);
 }
 
 /* 右侧面板 - 50% default */
@@ -1678,7 +1692,7 @@ onUnmounted(() => {
   flex: none;
   display: flex;
   flex-direction: column;
-  background: #fff;
+  background: #0a0a0f;
   transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, transform 0.3s ease;
   overflow: hidden;
   opacity: 1;
@@ -1712,7 +1726,7 @@ onUnmounted(() => {
 /* 流程阶段 */
 .process-phase {
   margin-bottom: 24px;
-  border: 1px solid #E0E0E0;
+  border: 1px solid rgba(255,255,255,0.08);
   opacity: 0.5;
   transition: all 0.3s;
 }
@@ -1735,22 +1749,22 @@ onUnmounted(() => {
   align-items: flex-start;
   gap: 16px;
   padding: 16px;
-  background: #FAFAFA;
-  border-bottom: 1px solid #E0E0E0;
+  background: rgba(255,255,255,0.03);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
 }
 
 .process-phase.active .phase-header {
-  background: #FFF5F2;
+  background: rgba(255,107,53,0.06);
 }
 
 .process-phase.completed .phase-header {
-  background: #F2FAF6;
+  background: rgba(26,147,111,0.06);
 }
 
 .phase-num {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #ddd;
+  color: rgba(255,255,255,0.15);
   line-height: 1;
 }
 
@@ -1774,15 +1788,15 @@ onUnmounted(() => {
 
 .phase-api {
   font-size: 0.75rem;
-  color: #999;
+  color: rgba(255,255,255,0.35);
   font-family: 'JetBrains Mono', monospace;
 }
 
 .phase-status {
   font-size: 0.75rem;
   padding: 4px 10px;
-  background: #eee;
-  color: #666;
+  background: rgba(255,255,255,0.06);
+  color: rgba(255,255,255,0.45);
 }
 
 .phase-status.active {
@@ -1810,12 +1824,12 @@ onUnmounted(() => {
 .entity-tag {
   font-size: 0.75rem;
   padding: 4px 10px;
-  background: #F5F5F5;
-  border: 1px solid #E0E0E0;
-  color: #333;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.85);
 }
 
-/* 关系列表 */
+/* relations列表 */
 .relation-list {
   font-size: 0.8rem;
 }
@@ -1834,7 +1848,7 @@ onUnmounted(() => {
 
 .rel-source,
 .rel-target {
-  color: #333;
+  color: rgba(255,255,255,0.85);
 }
 
 .rel-arrow {
@@ -1848,7 +1862,7 @@ onUnmounted(() => {
 
 .relation-more {
   padding-top: 8px;
-  color: #999;
+  color: rgba(255,255,255,0.35);
   font-size: 0.75rem;
 }
 
@@ -1858,14 +1872,14 @@ onUnmounted(() => {
   align-items: center;
   gap: 12px;
   padding: 12px;
-  background: #FFF5F2;
-  border: 1px solid #FFE0D6;
+  background: rgba(255,107,53,0.06);
+  border: 1px solid rgba(255,107,53,0.15);
 }
 
 .progress-spinner {
   width: 20px;
   height: 20px;
-  border: 2px solid #FFE0D6;
+  border: 2px solid rgba(255,107,53,0.15);
   border-top-color: #FF6B35;
   border-radius: 50%;
   animation: spin 1s linear infinite;
@@ -1873,26 +1887,26 @@ onUnmounted(() => {
 
 .progress-text {
   font-size: 0.85rem;
-  color: #333;
+  color: rgba(255,255,255,0.85);
 }
 
 /* 等待状态 */
 .waiting-state {
   padding: 16px;
-  background: #F9F9F9;
-  border: 1px dashed #E0E0E0;
+  background: rgba(255,255,255,0.03);
+  border: 1px dashed rgba(255,255,255,0.08);
   text-align: center;
 }
 
 .waiting-hint {
   font-size: 0.85rem;
-  color: #999;
+  color: rgba(255,255,255,0.35);
 }
 
 /* 进度条 */
 .progress-bar {
   height: 6px;
-  background: #E0E0E0;
+  background: rgba(255,255,255,0.08);
   margin-bottom: 8px;
   overflow: hidden;
 }
@@ -1910,7 +1924,7 @@ onUnmounted(() => {
 }
 
 .progress-message {
-  color: #666;
+  color: rgba(255,255,255,0.45);
 }
 
 .progress-percent {
@@ -1928,20 +1942,20 @@ onUnmounted(() => {
   flex: 1;
   text-align: center;
   padding: 12px;
-  background: #F5F5F5;
+  background: rgba(255,255,255,0.06);
 }
 
 .result-value {
   display: block;
   font-size: 1.5rem;
   font-weight: 700;
-  color: #000;
+  color: rgba(255,255,255,0.9);
   margin-bottom: 4px;
 }
 
 .result-label {
   font-size: 0.7rem;
-  color: #999;
+  color: rgba(255,255,255,0.35);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -1950,7 +1964,7 @@ onUnmounted(() => {
 .next-step-section {
   margin-top: 24px;
   padding-top: 24px;
-  border-top: 1px solid #E0E0E0;
+  border-top: 1px solid rgba(255,255,255,0.08);
 }
 
 .next-step-btn {
@@ -1985,8 +1999,8 @@ onUnmounted(() => {
 
 /* 项目信息面板 */
 .project-panel {
-  border-top: 1px solid #E0E0E0;
-  background: #FAFAFA;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.03);
 }
 
 .project-header {
@@ -1994,7 +2008,7 @@ onUnmounted(() => {
   align-items: center;
   gap: 10px;
   padding: 12px 24px;
-  border-bottom: 1px solid #E0E0E0;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
 }
 
 .project-icon {
@@ -2015,7 +2029,7 @@ onUnmounted(() => {
   justify-content: space-between;
   align-items: flex-start;
   padding: 8px 0;
-  border-bottom: 1px dashed #E0E0E0;
+  border-bottom: 1px dashed rgba(255,255,255,0.08);
   font-size: 0.8rem;
 }
 
@@ -2024,12 +2038,12 @@ onUnmounted(() => {
 }
 
 .item-label {
-  color: #999;
+  color: rgba(255,255,255,0.35);
   flex-shrink: 0;
 }
 
 .item-value {
-  color: #333;
+  color: rgba(255,255,255,0.85);
   text-align: right;
   max-width: 60%;
   word-break: break-all;
@@ -2038,7 +2052,7 @@ onUnmounted(() => {
 .item-value.code {
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.75rem;
-  color: #666;
+  color: rgba(255,255,255,0.45);
 }
 
 /* 响应式 */
@@ -2050,7 +2064,7 @@ onUnmounted(() => {
   .left-panel {
     width: 100% !important;
     border-right: none;
-    border-bottom: 1px solid #E0E0E0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
     height: 50vh;
   }
   

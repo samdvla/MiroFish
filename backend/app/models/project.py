@@ -1,6 +1,6 @@
 """
-项目上下文管理
-用于在服务端持久化项目状态，避免前端在接口间传递大量数据
+Project context management
+Persists project state on the server side, avoiding large data transfers between frontend API calls
 """
 
 import os
@@ -19,7 +19,7 @@ class ProjectStatus(str, Enum):
     CREATED = "created"              # 刚创建，文件已上传
     ONTOLOGY_GENERATED = "ontology_generated"  # 本体已生成
     GRAPH_BUILDING = "graph_building"    # 图谱构建中
-    GRAPH_COMPLETED = "graph_completed"  # 图谱构建完成
+    GRAPH_COMPLETED = "graph_completed"  # Graph construction complete
     FAILED = "failed"                # 失败
 
 
@@ -99,34 +99,34 @@ class Project:
 
 
 class ProjectManager:
-    """项目管理器 - 负责项目的持久化存储和检索"""
+    """项目管理器 - 负责项目's持久化存储和检索"""
     
     # 项目存储根目录
     PROJECTS_DIR = os.path.join(Config.UPLOAD_FOLDER, 'projects')
     
     @classmethod
     def _ensure_projects_dir(cls):
-        """确保项目目录存在"""
+        """确保项目目录存after"""
         os.makedirs(cls.PROJECTS_DIR, exist_ok=True)
     
     @classmethod
     def _get_project_dir(cls, project_id: str) -> str:
-        """获取项目目录路径"""
+        """retrieved项目目录Path"""
         return os.path.join(cls.PROJECTS_DIR, project_id)
     
     @classmethod
     def _get_project_meta_path(cls, project_id: str) -> str:
-        """获取项目元数据文件路径"""
+        """retrieved项目元数据File path"""
         return os.path.join(cls._get_project_dir(project_id), 'project.json')
     
     @classmethod
     def _get_project_files_dir(cls, project_id: str) -> str:
-        """获取项目文件存储目录"""
+        """retrieved项目文件存储目录"""
         return os.path.join(cls._get_project_dir(project_id), 'files')
     
     @classmethod
     def _get_project_text_path(cls, project_id: str) -> str:
-        """获取项目提取文本存储路径"""
+        """retrieved项目提取文本存储Path"""
         return os.path.join(cls._get_project_dir(project_id), 'extracted_text.txt')
     
     @classmethod
@@ -138,7 +138,7 @@ class ProjectManager:
             name: 项目名称
             
         Returns:
-            新创建的Project对象
+            新创建'sProject对象
         """
         cls._ensure_projects_dir()
         
@@ -176,13 +176,13 @@ class ProjectManager:
     @classmethod
     def get_project(cls, project_id: str) -> Optional[Project]:
         """
-        获取项目
+        retrieved项目
         
         Args:
             project_id: 项目ID
             
         Returns:
-            Project对象，如果不存在返回None
+            Project对象，如果does not exist返回None
         """
         meta_path = cls._get_project_meta_path(project_id)
         
@@ -240,11 +240,11 @@ class ProjectManager:
     @classmethod
     def save_file_to_project(cls, project_id: str, file_storage, original_filename: str) -> Dict[str, str]:
         """
-        保存上传的文件到项目目录
+        保存上传's文件到项目目录
         
         Args:
             project_id: 项目ID
-            file_storage: Flask的FileStorage对象
+            file_storage: Flask'sFileStorage对象
             original_filename: 原始文件名
             
         Returns:
@@ -253,7 +253,7 @@ class ProjectManager:
         files_dir = cls._get_project_files_dir(project_id)
         os.makedirs(files_dir, exist_ok=True)
         
-        # 生成安全的文件名
+        # 生成安全's文件名
         ext = os.path.splitext(original_filename)[1].lower()
         safe_filename = f"{uuid.uuid4().hex[:8]}{ext}"
         file_path = os.path.join(files_dir, safe_filename)
@@ -261,7 +261,7 @@ class ProjectManager:
         # 保存文件
         file_storage.save(file_path)
         
-        # 获取文件大小
+        # retrieved文件大小
         file_size = os.path.getsize(file_path)
         
         return {
@@ -273,14 +273,14 @@ class ProjectManager:
     
     @classmethod
     def save_extracted_text(cls, project_id: str, text: str) -> None:
-        """保存提取的文本"""
+        """保存提取's文本"""
         text_path = cls._get_project_text_path(project_id)
         with open(text_path, 'w', encoding='utf-8') as f:
             f.write(text)
     
     @classmethod
     def get_extracted_text(cls, project_id: str) -> Optional[str]:
-        """获取提取的文本"""
+        """retrieved提取's文本"""
         text_path = cls._get_project_text_path(project_id)
         
         if not os.path.exists(text_path):
@@ -291,7 +291,7 @@ class ProjectManager:
     
     @classmethod
     def get_project_files(cls, project_id: str) -> List[str]:
-        """获取项目的所有文件路径"""
+        """retrieved项目's所有File path"""
         files_dir = cls._get_project_files_dir(project_id)
         
         if not os.path.exists(files_dir):

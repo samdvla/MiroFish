@@ -1,6 +1,6 @@
 """
-任务状态管理
-用于跟踪长时间运行的任务（如图谱构建）
+Task status management
+Tracks long-running tasks (e.g., graph construction)
 """
 
 import uuid
@@ -54,7 +54,7 @@ class Task:
 class TaskManager:
     """
     任务管理器
-    线程安全的任务状态管理
+    线程安全'sTask status management
     """
     
     _instance = None
@@ -99,7 +99,7 @@ class TaskManager:
         return task_id
     
     def get_task(self, task_id: str) -> Optional[Task]:
-        """获取任务"""
+        """retrieved任务"""
         with self._task_lock:
             return self._tasks.get(task_id)
     
@@ -114,7 +114,7 @@ class TaskManager:
         progress_detail: Optional[Dict] = None
     ):
         """
-        更新任务状态
+        update任务状态
         
         Args:
             task_id: 任务ID
@@ -143,21 +143,21 @@ class TaskManager:
                     task.progress_detail = progress_detail
     
     def complete_task(self, task_id: str, result: Dict):
-        """标记任务完成"""
+        """标记Task completed"""
         self.update_task(
             task_id,
             status=TaskStatus.COMPLETED,
             progress=100,
-            message="任务完成",
+            message="Task completed",
             result=result
         )
     
     def fail_task(self, task_id: str, error: str):
-        """标记任务失败"""
+        """标记Task failed"""
         self.update_task(
             task_id,
             status=TaskStatus.FAILED,
-            message="任务失败",
+            message="Task failed",
             error=error
         )
     

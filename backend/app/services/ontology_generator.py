@@ -1,6 +1,6 @@
 """
-本体生成服务
-接口1：分析文本内容，生成适合社会模拟的实体和关系类型定义
+Ontology generation service
+API 1: Analyze text content and generate entity and relationship type definitions suitable for social simulation
 """
 
 import json
@@ -8,22 +8,22 @@ from typing import Dict, Any, List, Optional
 from ..utils.llm_client import LLMClient
 
 
-# 本体生成的系统提示词
-ONTOLOGY_SYSTEM_PROMPT = """你是一个专业的知识图谱本体设计专家。你的任务是分析给定的文本内容和模拟需求，设计适合**社交媒体舆论模拟**的实体类型和关系类型。
+# 本体生成's系统提示词
+ONTOLOGY_SYSTEM_PROMPT = """你是一个专业's知识图谱本体设计专家。你's任务是分析给定's文本内容和模拟需求，设计适合**社交媒体舆论模拟** entities类型和关系类型。
 
-**重要：你必须输出有效的JSON格式数据，不要输出任何其他内容。**
+**重要：你必须输出有效'sJSON格式数据，不要输出任何其他内容。**
 
 ## 核心任务背景
 
-我们正在构建一个**社交媒体舆论模拟系统**。在这个系统中：
-- 每个实体都是一个可以在社交媒体上发声、互动、传播信息的"账号"或"主体"
+我们正after构建一个**社交媒体舆论模拟系统**。after这个系统中：
+- 每 entities都是一个可以after社交媒体上发声、互动、传播信息's"账号"或"主体"
 - 实体之间会相互影响、转发、评论、回应
-- 我们需要模拟舆论事件中各方的反应和信息传播路径
+- 我们需要模拟舆论事件中各方's反应和信息传播Path
 
-因此，**实体必须是现实中真实存在的、可以在社媒上发声和互动的主体**：
+因此，**实体必须是现实中真实存after's、可以after社媒上发声和互动's主体**：
 
 **可以是**：
-- 具体的个人（公众人物、当事人、意见领袖、专家学者、普通人）
+- 具体's个人（公众人物、当事人、意见领袖、专家学者、普通人）
 - 公司、企业（包括其官方账号）
 - 组织机构（大学、协会、NGO、工会等）
 - 政府部门、监管机构
@@ -45,7 +45,7 @@ ONTOLOGY_SYSTEM_PROMPT = """你是一个专业的知识图谱本体设计专家�
     "entity_types": [
         {
             "name": "实体类型名称（英文，PascalCase）",
-            "description": "简短描述（英文，不超过100字符）",
+            "description": "简短描述（英文，不超过100 characters）",
             "attributes": [
                 {
                     "name": "属性名（英文，snake_case）",
@@ -59,14 +59,14 @@ ONTOLOGY_SYSTEM_PROMPT = """你是一个专业的知识图谱本体设计专家�
     "edge_types": [
         {
             "name": "关系类型名称（英文，UPPER_SNAKE_CASE）",
-            "description": "简短描述（英文，不超过100字符）",
+            "description": "简短描述（英文，不超过100 characters）",
             "source_targets": [
                 {"source": "源实体类型", "target": "目标实体类型"}
             ],
             "attributes": []
         }
     ],
-    "analysis_summary": "对文本内容的简要分析说明（中文）"
+    "analysis_summary": "对文本内容's简要分析说明（中文）"
 }
 ```
 
@@ -74,40 +74,40 @@ ONTOLOGY_SYSTEM_PROMPT = """你是一个专业的知识图谱本体设计专家�
 
 ### 1. 实体类型设计 - 必须严格遵守
 
-**数量要求：必须正好10个实体类型**
+**数量要求：必须正好10 entity types**
 
-**层次结构要求（必须同时包含具体类型和兜底类型）**：
+**层次结构要求（必须同时包含具体类型和as fallback类型）**：
 
-你的10个实体类型必须包含以下层次：
+你's10 entity types必须包含以下层次：
 
-A. **兜底类型（必须包含，放在列表最后2个）**：
-   - `Person`: 任何自然人个体的兜底类型。当一个人不属于其他更具体的人物类型时，归入此类。
-   - `Organization`: 任何组织机构的兜底类型。当一个组织不属于其他更具体的组织类型时，归入此类。
+A. **as fallback类型（必须包含，放after列表最后2个）**：
+   - `Person`: 任何自然人个体'sas fallback类型。当一个人不属于其他更具体's人物类型时，归入此类。
+   - `Organization`: 任何组织机构'sas fallback类型。当一个组织不属于其他更具体's组织类型时，归入此类。
 
 B. **具体类型（8个，根据文本内容设计）**：
-   - 针对文本中出现的主要角色，设计更具体的类型
+   - 针对文本中出现's主要角色，设计更具体's类型
    - 例如：如果文本涉及学术事件，可以有 `Student`, `Professor`, `University`
    - 例如：如果文本涉及商业事件，可以有 `Company`, `CEO`, `Employee`
 
-**为什么需要兜底类型**：
+**为什么需要as fallback类型**：
 - 文本中会出现各种人物，如"中小学教师"、"路人甲"、"某位网友"
-- 如果没有专门的类型匹配，他们应该被归入 `Person`
+- 如果没有专门's类型匹配，他们应该被归入 `Person`
 - 同理，小型组织、临时团体等应该归入 `Organization`
 
-**具体类型的设计原则**：
-- 从文本中识别出高频出现或关键的角色类型
-- 每个具体类型应该有明确的边界，避免重叠
-- description 必须清晰说明这个类型和兜底类型的区别
+**具体类型's设计原则**：
+- 从文本中识别出高频出现或关键's角色类型
+- 每个具体类型应该有明确'sedges界，避免重叠
+- description 必须清晰说明这个类型和as fallback类型's区别
 
 ### 2. 关系类型设计
 
 - 数量：6-10个
-- 关系应该反映社媒互动中的真实联系
-- 确保关系的 source_targets 涵盖你定义的实体类型
+- 关系应该反映社媒互动中's真实联系
+- 确保关系's source_targets 涵盖你定义 entities类型
 
 ### 3. 属性设计
 
-- 每个实体类型1-3个关键属性
+- 每 entity types1-3个关键属性
 - **注意**：属性名不能使用 `name`、`uuid`、`group_id`、`created_at`、`summary`（这些是系统保留字）
 - 推荐使用：`full_name`, `title`, `role`, `position`, `location`, `description` 等
 
@@ -123,7 +123,7 @@ B. **具体类型（8个，根据文本内容设计）**：
 - Lawyer: 律师
 - Doctor: 医生
 
-**个人类（兜底）**：
+**个人类（as fallback）**：
 - Person: 任何自然人（不属于上述具体类型时使用）
 
 **组织类（具体）**：
@@ -135,7 +135,7 @@ B. **具体类型（8个，根据文本内容设计）**：
 - School: 中小学
 - NGO: 非政府组织
 
-**组织类（兜底）**：
+**组织类（as fallback）**：
 - Organization: 任何组织机构（不属于上述具体类型时使用）
 
 ## 关系类型参考
@@ -158,7 +158,7 @@ B. **具体类型（8个，根据文本内容设计）**：
 class OntologyGenerator:
     """
     本体生成器
-    分析文本内容，生成实体和关系类型定义
+    分析文本内容，Generating profile for entity和关系类型定义
     """
     
     def __init__(self, llm_client: Optional[LLMClient] = None):
@@ -174,7 +174,7 @@ class OntologyGenerator:
         生成本体定义
         
         Args:
-            document_texts: 文档文本列表
+            document_texts: Document文本列表
             simulation_requirement: 模拟需求描述
             additional_context: 额外上下文
             
@@ -205,7 +205,7 @@ class OntologyGenerator:
         
         return result
     
-    # 传给 LLM 的文本最大长度（5万字）
+    # 传给 LLM 's文本最大长度（5万字）
     MAX_TEXT_LENGTH_FOR_LLM = 50000
     
     def _build_user_message(
@@ -220,16 +220,16 @@ class OntologyGenerator:
         combined_text = "\n\n---\n\n".join(document_texts)
         original_length = len(combined_text)
         
-        # 如果文本超过5万字，截断（仅影响传给LLM的内容，不影响图谱构建）
+        # 如果文本超过5万字，截断（仅影响传给LLM's内容，不影响图谱构建）
         if len(combined_text) > self.MAX_TEXT_LENGTH_FOR_LLM:
             combined_text = combined_text[:self.MAX_TEXT_LENGTH_FOR_LLM]
-            combined_text += f"\n\n...(原文共{original_length}字，已截取前{self.MAX_TEXT_LENGTH_FOR_LLM}字用于本体分析)..."
+            combined_text += f"\n\n...(原文total{original_length}字，已截取前{self.MAX_TEXT_LENGTH_FOR_LLM}字用于本体分析)..."
         
         message = f"""## 模拟需求
 
 {simulation_requirement}
 
-## 文档内容
+## Document内容
 
 {combined_text}
 """
@@ -242,13 +242,13 @@ class OntologyGenerator:
 """
         
         message += """
-请根据以上内容，设计适合社会舆论模拟的实体类型和关系类型。
+请根据以上内容，设计适合社会舆论模拟 entities类型和关系类型。
 
-**必须遵守的规则**：
-1. 必须正好输出10个实体类型
-2. 最后2个必须是兜底类型：Person（个人兜底）和 Organization（组织兜底）
-3. 前8个是根据文本内容设计的具体类型
-4. 所有实体类型必须是现实中可以发声的主体，不能是抽象概念
+**必须遵守's规则**：
+1. 必须正好输出10 entity types
+2. 最后2个必须是as fallback类型：Person（个人as fallback）和 Organization（组织as fallback）
+3. 前8个是根据文本内容设计's具体类型
+4. 所有实体类型必须是现实中可以发声's主体，不能是抽象概念
 5. 属性名不能使用 name、uuid、group_id 等保留字，用 full_name、org_name 等替代
 """
         
@@ -257,7 +257,7 @@ class OntologyGenerator:
     def _validate_and_process(self, result: Dict[str, Any]) -> Dict[str, Any]:
         """验证和后处理结果"""
         
-        # 确保必要字段存在
+        # 确保必要字段存after
         if "entity_types" not in result:
             result["entity_types"] = []
         if "edge_types" not in result:
@@ -271,7 +271,7 @@ class OntologyGenerator:
                 entity["attributes"] = []
             if "examples" not in entity:
                 entity["examples"] = []
-            # 确保description不超过100字符
+            # 确保description不超过100 characters
             if len(entity.get("description", "")) > 100:
                 entity["description"] = entity["description"][:97] + "..."
         
@@ -284,11 +284,11 @@ class OntologyGenerator:
             if len(edge.get("description", "")) > 100:
                 edge["description"] = edge["description"][:97] + "..."
         
-        # Zep API 限制：最多 10 个自定义实体类型，最多 10 个自定义边类型
+        # Zep API 限制：最多 10 个自定义实体类型，最多 10 个自定义edges类型
         MAX_ENTITY_TYPES = 10
         MAX_EDGE_TYPES = 10
         
-        # 兜底类型定义
+        # as fallback类型定义
         person_fallback = {
             "name": "Person",
             "description": "Any individual person not fitting other specific person types.",
@@ -309,12 +309,12 @@ class OntologyGenerator:
             "examples": ["small business", "community group"]
         }
         
-        # 检查是否已有兜底类型
+        # 检查是否已有as fallback类型
         entity_names = {e["name"] for e in result["entity_types"]}
         has_person = "Person" in entity_names
         has_organization = "Organization" in entity_names
         
-        # 需要添加的兜底类型
+        # 需要添加'sas fallback类型
         fallbacks_to_add = []
         if not has_person:
             fallbacks_to_add.append(person_fallback)
@@ -329,10 +329,10 @@ class OntologyGenerator:
             if current_count + needed_slots > MAX_ENTITY_TYPES:
                 # 计算需要移除多少个
                 to_remove = current_count + needed_slots - MAX_ENTITY_TYPES
-                # 从末尾移除（保留前面更重要的具体类型）
+                # 从末尾移除（保留前面更重要's具体类型）
                 result["entity_types"] = result["entity_types"][:-to_remove]
             
-            # 添加兜底类型
+            # 添加as fallback类型
             result["entity_types"].extend(fallbacks_to_add)
         
         # 最终确保不超过限制（防御性编程）
@@ -352,7 +352,7 @@ class OntologyGenerator:
             ontology: 本体定义
             
         Returns:
-            Python代码字符串
+            Python代码 characters串
         """
         code_lines = [
             '"""',
@@ -368,7 +368,7 @@ class OntologyGenerator:
             '',
         ]
         
-        # 生成实体类型
+        # Generating profile for entity类型
         for entity in ontology.get("entity_types", []):
             name = entity["name"]
             desc = entity.get("description", f"A {name} entity.")
@@ -436,7 +436,7 @@ class OntologyGenerator:
         code_lines.append('}')
         code_lines.append('')
         
-        # 生成边的source_targets映射
+        # 生成edges'ssource_targets映射
         code_lines.append('EDGE_SOURCE_TARGETS = {')
         for edge in ontology.get("edge_types", []):
             name = edge["name"]

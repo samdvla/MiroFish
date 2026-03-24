@@ -13,7 +13,7 @@
     <!-- 标题区域 -->
     <div class="section-header">
       <div class="section-line"></div>
-      <span class="section-title">推演记录</span>
+      <span class="section-title">Simulation History</span>
       <div class="section-line"></div>
     </div>
 
@@ -29,33 +29,37 @@
         @mouseleave="hoveringCard = null"
         @click="navigateToProject(project)"
       >
-        <!-- 卡片头部：simulation_id 和 功能可用状态 -->
         <div class="card-header">
           <span class="card-id">{{ formatSimulationId(project.simulation_id) }}</span>
+          <button
+            class="delete-btn"
+            @click.stop="confirmDelete(project.simulation_id, index)"
+            title="Delete simulation"
+          >×</button>
           <div class="card-status-icons">
             <span 
               class="status-icon" 
               :class="{ available: project.project_id, unavailable: !project.project_id }"
-              title="图谱构建"
+              title="Graph Build"
             >◇</span>
             <span 
               class="status-icon available" 
-              title="环境搭建"
+              title="Env Setup"
             >◈</span>
             <span 
               class="status-icon" 
               :class="{ available: project.report_id, unavailable: !project.report_id }"
-              title="分析报告"
+              title="Analyze Report"
             >◆</span>
           </div>
         </div>
 
-        <!-- 文件列表区域 -->
+        <!-- files列表区域 -->
         <div class="card-files-wrapper">
           <!-- 角落装饰 - 取景框风格 -->
           <div class="corner-mark top-left-only"></div>
           
-          <!-- 文件列表 -->
+          <!-- files列表 -->
           <div class="files-list" v-if="project.files && project.files.length > 0">
             <div 
               v-for="(file, fileIndex) in project.files.slice(0, 3)" 
@@ -65,22 +69,22 @@
               <span class="file-tag" :class="getFileType(file.filename)">{{ getFileTypeLabel(file.filename) }}</span>
               <span class="file-name">{{ truncateFilename(file.filename, 20) }}</span>
             </div>
-            <!-- 如果有更多文件，显示提示 -->
+            <!-- 如果有更多files，显示提示 -->
             <div v-if="project.files.length > 3" class="files-more">
-              +{{ project.files.length - 3 }} 个文件
+              +{{ project.files.length - 3 }} files
             </div>
           </div>
-          <!-- 无文件时的占位 -->
+          <!-- Nonefiles时的占位 -->
           <div class="files-empty" v-else>
             <span class="empty-file-icon">◇</span>
-            <span class="empty-file-text">暂无文件</span>
+            <span class="empty-file-text">No files</span>
           </div>
         </div>
 
-        <!-- 卡片标题（使用模拟需求的前20字作为标题） -->
+        <!-- 卡片标题（使用Simulation Requirement的前20字作为标题） -->
         <h3 class="card-title">{{ getSimulationTitle(project.simulation_requirement) }}</h3>
 
-        <!-- 卡片描述（模拟需求完整展示） -->
+        <!-- 卡片描述（Simulation Requirement完整展示） -->
         <p class="card-desc">{{ truncateText(project.simulation_requirement, 55) }}</p>
 
         <!-- 卡片底部 -->
@@ -102,7 +106,7 @@
     <!-- 加载状态 -->
     <div v-if="loading" class="loading-state">
       <span class="loading-spinner"></span>
-      <span class="loading-text">加载中...</span>
+      <span class="loading-text">Loading...</span>
     </div>
 
     <!-- 历史回放详情弹窗 -->
@@ -124,29 +128,29 @@
 
             <!-- 弹窗内容 -->
             <div class="modal-body">
-              <!-- 模拟需求 -->
+              <!-- Simulation Requirement -->
               <div class="modal-section">
-                <div class="modal-label">模拟需求</div>
-                <div class="modal-requirement">{{ selectedProject.simulation_requirement || '无' }}</div>
+                <div class="modal-label">Simulation Requirement</div>
+                <div class="modal-requirement">{{ selectedProject.simulation_requirement || 'None' }}</div>
               </div>
 
-              <!-- 文件列表 -->
+              <!-- files列表 -->
               <div class="modal-section">
-                <div class="modal-label">关联文件</div>
+                <div class="modal-label">Associated Files</div>
                 <div class="modal-files" v-if="selectedProject.files && selectedProject.files.length > 0">
                   <div v-for="(file, index) in selectedProject.files" :key="index" class="modal-file-item">
                     <span class="file-tag" :class="getFileType(file.filename)">{{ getFileTypeLabel(file.filename) }}</span>
                     <span class="modal-file-name">{{ file.filename }}</span>
                   </div>
                 </div>
-                <div class="modal-empty" v-else>暂无关联文件</div>
+                <div class="modal-empty" v-else>No associated files</div>
               </div>
             </div>
 
-            <!-- 推演回放分割线 -->
+            <!-- Simulation Replay分割线 -->
             <div class="modal-divider">
               <span class="divider-line"></span>
-              <span class="divider-text">推演回放</span>
+              <span class="divider-text">Simulation Replay</span>
               <span class="divider-line"></span>
             </div>
 
@@ -159,7 +163,7 @@
               >
                 <span class="btn-step">Step1</span>
                 <span class="btn-icon">◇</span>
-                <span class="btn-text">图谱构建</span>
+                <span class="btn-text">Graph Build</span>
               </button>
               <button 
                 class="modal-btn btn-simulation" 
@@ -167,7 +171,7 @@
               >
                 <span class="btn-step">Step2</span>
                 <span class="btn-icon">◈</span>
-                <span class="btn-text">环境搭建</span>
+                <span class="btn-text">Env Setup</span>
               </button>
               <button 
                 class="modal-btn btn-report" 
@@ -176,12 +180,12 @@
               >
                 <span class="btn-step">Step4</span>
                 <span class="btn-icon">◆</span>
-                <span class="btn-text">分析报告</span>
+                <span class="btn-text">Analyze Report</span>
               </button>
             </div>
             <!-- 不可回放提示 -->
             <div class="modal-playback-hint">
-              <span class="hint-text">Step3「开始模拟」与 Step5「深度互动」需在运行中启动，不支持历史回放</span>
+              <span class="hint-text">Step 3 (Start Simulation) and Step 5 (Deep Interaction) must be launched while running — history replay not supported</span>
             </div>
           </div>
         </div>
@@ -193,7 +197,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted, onActivated, watch, nextTick } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { getSimulationHistory } from '../api/simulation'
+import { getSimulationHistory, deleteSimulation } from '../api/simulation'
 
 const router = useRouter()
 const route = useRoute()
@@ -288,7 +292,7 @@ const getCardStyle = (index) => {
   }
 }
 
-// 根据轮数进度获取样式类
+// 根据 rounds数进度获取样式类
 const getProgressClass = (simulation) => {
   const current = simulation.current_round || 0
   const total = simulation.total_rounds || 0
@@ -335,7 +339,7 @@ const truncateText = (text, maxLength) => {
   return text.length > maxLength ? text.slice(0, maxLength) + '...' : text
 }
 
-// 从模拟需求生成标题（取前20字）
+// 从Simulation Requirement生成标题（取前20字）
 const getSimulationTitle = (requirement) => {
   if (!requirement) return '未命名模拟'
   const title = requirement.slice(0, 20)
@@ -349,15 +353,15 @@ const formatSimulationId = (simulationId) => {
   return `SIM_${prefix.toUpperCase()}`
 }
 
-// 格式化轮数显示（当前轮/总轮数）
+// 格式化 rounds数显示（当前 rounds/总 rounds数）
 const formatRounds = (simulation) => {
   const current = simulation.current_round || 0
   const total = simulation.total_rounds || 0
   if (total === 0) return '未开始'
-  return `${current}/${total} 轮`
+  return `${current}/${total}  rounds`
 }
 
-// 获取文件类型（用于样式）
+// 获取files类型（用于样式）
 const getFileType = (filename) => {
   if (!filename) return 'other'
   const ext = filename.split('.').pop()?.toLowerCase()
@@ -373,16 +377,16 @@ const getFileType = (filename) => {
   return typeMap[ext] || 'other'
 }
 
-// 获取文件类型标签文本
+// 获取files类型标签文本
 const getFileTypeLabel = (filename) => {
   if (!filename) return 'FILE'
   const ext = filename.split('.').pop()?.toUpperCase()
   return ext || 'FILE'
 }
 
-// 截断文件名（保留扩展名）
+// 截断files名（保留扩展名）
 const truncateFilename = (filename, maxLength) => {
-  if (!filename) return '未知文件'
+  if (!filename) return '未知files'
   if (filename.length <= maxLength) return filename
   
   const ext = filename.includes('.') ? '.' + filename.split('.').pop() : ''
@@ -401,7 +405,7 @@ const closeModal = () => {
   selectedProject.value = null
 }
 
-// 导航到图谱构建页面（Project）
+// 导航到Graph Build页面（Project）
 const goToProject = () => {
   if (selectedProject.value?.project_id) {
     router.push({
@@ -423,7 +427,7 @@ const goToSimulation = () => {
   }
 }
 
-// 导航到分析报告页面（Report）
+// 导航到Analyze Report页面（Report）
 const goToReport = () => {
   if (selectedProject.value?.report_id) {
     router.push({
@@ -434,7 +438,22 @@ const goToReport = () => {
   }
 }
 
-// 加载历史项目
+// Delete simulation
+const confirmDelete = async (simulationId, index) => {
+  if (!confirm('Delete this simulation? This cannot be undone.')) return
+  try {
+    const res = await deleteSimulation(simulationId)
+    if (res.success) {
+      projects.value.splice(index, 1)
+    } else {
+      alert('Delete failed: ' + (res.error || 'Unknown error'))
+    }
+  } catch (e) {
+    alert('Delete failed: ' + e.message)
+  }
+}
+
+// Loading project history
 const loadHistory = async () => {
   try {
     loading.value = true
@@ -443,7 +462,7 @@ const loadHistory = async () => {
       projects.value = response.data || []
     }
   } catch (error) {
-    console.error('加载历史项目失败:', error)
+    console.error('Loading project history失败:', error)
     projects.value = []
   } finally {
     loading.value = false
@@ -461,7 +480,7 @@ const initObserver = () => {
       entries.forEach((entry) => {
         const shouldExpand = entry.isIntersecting
         
-        // 更新待执行的目标状态（无论是否在动画中都要记录最新的目标状态）
+        // 更新待执行的目标状态（None论是否在动画中都要记录最新的目标状态）
         pendingState = shouldExpand
         
         // 清除之前的防抖定时器（新的滚动意图会覆盖旧的）
@@ -518,7 +537,7 @@ const initObserver = () => {
       })
     },
     {
-      // 使用多个阈值，使检测更平滑
+      // 使用多阈值，使检测更平滑
       threshold: [0.4, 0.6, 0.8],
       // 调整 rootMargin，视口底部向上收缩，需要滚动更多才触发展开
       rootMargin: '0px 0px -150px 0px'
@@ -579,7 +598,7 @@ onUnmounted(() => {
   overflow: visible;
 }
 
-/* 无项目时简化显示 */
+/* None项目时简化显示 */
 .history-database.no-projects {
   min-height: auto;
   padding: 40px 0 20px;
@@ -603,11 +622,10 @@ onUnmounted(() => {
   left: 0;
   right: 0;
   bottom: 0;
-  background-image: 
-    linear-gradient(to right, rgba(0, 0, 0, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
   background-size: 50px 50px;
-  /* 从左上角开始定位，高度变化时只在底部扩展，不影响已有网格位置 */
   background-position: top left;
 }
 
@@ -617,9 +635,9 @@ onUnmounted(() => {
   left: 0;
   right: 0;
   bottom: 0;
-  background: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.9) 0%, transparent 15%, transparent 85%, rgba(255, 255, 255, 0.9) 100%),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.8) 0%, transparent 20%, transparent 80%, rgba(255, 255, 255, 0.8) 100%);
+  background:
+    linear-gradient(to right, #0a0a0f 0%, transparent 15%, transparent 85%, #0a0a0f 100%),
+    linear-gradient(to bottom, #0a0a0f 0%, transparent 20%, transparent 80%, #0a0a0f 100%);
   pointer-events: none;
 }
 
@@ -639,14 +657,14 @@ onUnmounted(() => {
 .section-line {
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, transparent, #E5E7EB, transparent);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
   max-width: 300px;
 }
 
 .section-title {
   font-size: 0.8rem;
   font-weight: 500;
-  color: #9CA3AF;
+  color: rgba(255,255,255,0.3);
   letter-spacing: 3px;
   text-transform: uppercase;
 }
@@ -666,8 +684,8 @@ onUnmounted(() => {
 .project-card {
   position: absolute;
   width: 280px;
-  background: #FFFFFF;
-  border: 1px solid #E5E7EB;
+  background: #0a0a0f;
+  border: 1px solid rgba(255,255,255,0.08);
   border-radius: 0;
   padding: 14px;
   cursor: pointer;
@@ -676,8 +694,8 @@ onUnmounted(() => {
 }
 
 .project-card:hover {
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-  border-color: rgba(0, 0, 0, 0.4);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+  border-color: rgba(255, 255, 255, 0.15);
   z-index: 1000 !important;
 }
 
@@ -688,17 +706,41 @@ onUnmounted(() => {
 /* 卡片头部 */
 .card-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 8px;
   margin-bottom: 12px;
   padding-bottom: 12px;
-  border-bottom: 1px solid #F3F4F6;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
   font-family: 'JetBrains Mono', 'SF Mono', monospace;
   font-size: 0.7rem;
 }
 
+.delete-btn {
+  margin-left: auto;
+  width: 20px;
+  height: 20px;
+  background: none;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 4px;
+  color: rgba(255,255,255,0.2);
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  line-height: 1;
+  padding: 0;
+}
+
+.delete-btn:hover {
+  background: rgba(239,68,68,0.15);
+  border-color: rgba(239,68,68,0.3);
+  color: #f87171;
+}
+
 .card-id {
-  color: #6B7280;
+  color: rgba(255,255,255,0.45);
   letter-spacing: 0.5px;
   font-weight: 500;
 }
@@ -721,16 +763,16 @@ onUnmounted(() => {
 }
 
 /* 不同功能的颜色 */
-.status-icon:nth-child(1).available { color: #3B82F6; } /* 图谱构建 - 蓝色 */
-.status-icon:nth-child(2).available { color: #F59E0B; } /* 环境搭建 - 橙色 */
-.status-icon:nth-child(3).available { color: #10B981; } /* 分析报告 - 绿色 */
+.status-icon:nth-child(1).available { color: #3B82F6; } /* Graph Build - 蓝色 */
+.status-icon:nth-child(2).available { color: #F59E0B; } /* Env Setup - 橙色 */
+.status-icon:nth-child(3).available { color: #10B981; } /* Analyze Report - 绿色 */
 
 .status-icon.unavailable {
-  color: #D1D5DB;
+  color: rgba(255,255,255,0.2);
   opacity: 0.5;
 }
 
-/* 轮数进度显示 */
+/*  rounds数进度显示 */
 .card-progress {
   display: flex;
   align-items: center;
@@ -747,10 +789,10 @@ onUnmounted(() => {
 /* 进度状态颜色 */
 .card-progress.completed { color: #10B981; }    /* 已完成 - 绿色 */
 .card-progress.in-progress { color: #F59E0B; }  /* 进行中 - 橙色 */
-.card-progress.not-started { color: #9CA3AF; }  /* 未开始 - 灰色 */
-.card-status.pending { color: #9CA3AF; }
+.card-progress.not-started { color: rgba(255,255,255,0.3); }  /* 未开始 - 灰色 */
+.card-status.pending { color: rgba(255,255,255,0.3); }
 
-/* 文件列表区域 */
+/* files列表区域 */
 .card-files-wrapper {
   position: relative;
   width: 100%;
@@ -758,7 +800,7 @@ onUnmounted(() => {
   max-height: 110px;
   margin-bottom: 12px;
   padding: 8px 10px;
-  background: linear-gradient(135deg, #f8f9fa 0%, #f1f3f4 100%);
+  background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.05) 100%);
   border-radius: 4px;
   border: 1px solid #e8eaed;
   overflow: hidden;
@@ -770,7 +812,7 @@ onUnmounted(() => {
   gap: 4px;
 }
 
-/* 更多文件提示 */
+/* 更多files提示 */
 .files-more {
   display: flex;
   align-items: center;
@@ -778,7 +820,7 @@ onUnmounted(() => {
   padding: 3px 6px;
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.6rem;
-  color: #6B7280;
+  color: rgba(255,255,255,0.45);
   background: rgba(255, 255, 255, 0.5);
   border-radius: 3px;
   letter-spacing: 0.3px;
@@ -800,7 +842,7 @@ onUnmounted(() => {
   border-color: #e5e7eb;
 }
 
-/* 简约文件标签样式 */
+/* 简约files标签样式 */
 .file-tag {
   display: inline-flex;
   align-items: center;
@@ -819,15 +861,15 @@ onUnmounted(() => {
 }
 
 /* 低饱和度配色方案 - Morandi色系 */
-.file-tag.pdf { background: #f2e6e6; color: #a65a5a; }
+.file-tag.pdf { background: rgba(166,90,90,0.12); color: #a65a5a; }
 .file-tag.doc { background: #e6eff5; color: #5a7ea6; }
 .file-tag.xls { background: #e6f2e8; color: #5aa668; }
-.file-tag.ppt { background: #f5efe6; color: #a6815a; }
-.file-tag.txt { background: #f0f0f0; color: #757575; }
+.file-tag.ppt { background: rgba(166,129,90,0.12); color: #a6815a; }
+.file-tag.txt { background: rgba(255,255,255,0.05); color: #757575; }
 .file-tag.code { background: #eae6f2; color: #815aa6; }
-.file-tag.img { background: #e6f2f2; color: #5aa6a6; }
-.file-tag.zip { background: #f2f0e6; color: #a69b5a; }
-.file-tag.other { background: #f3f4f6; color: #6b7280; }
+.file-tag.img { background: rgba(90,166,166,0.12); color: #5aa6a6; }
+.file-tag.zip { background: rgba(166,155,90,0.12); color: #a69b5a; }
+.file-tag.other { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.4); }
 
 .file-name {
   font-family: 'Inter', sans-serif;
@@ -839,14 +881,14 @@ onUnmounted(() => {
   letter-spacing: 0.1px;
 }
 
-/* 无文件时的占位 */
+/* Nonefiles时的占位 */
 .files-empty {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   height: 48px;
-  color: #9CA3AF;
+  color: rgba(255,255,255,0.3);
 }
 
 .empty-file-icon {
@@ -860,10 +902,10 @@ onUnmounted(() => {
   letter-spacing: 0.5px;
 }
 
-/* 悬停时文件区域效果 */
+/* 悬停时files区域效果 */
 .project-card:hover .card-files-wrapper {
   border-color: #d1d5db;
-  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  background: linear-gradient(135deg, #0a0a0f 0%, #0a0a0f 100%);
 }
 
 /* 角落装饰 */
@@ -884,7 +926,7 @@ onUnmounted(() => {
   font-family: 'Inter', -apple-system, sans-serif;
   font-size: 0.9rem;
   font-weight: 700;
-  color: #111827;
+  color: rgba(255,255,255,0.88)827;
   margin: 0 0 6px 0;
   line-height: 1.4;
   white-space: nowrap;
@@ -901,7 +943,7 @@ onUnmounted(() => {
 .card-desc {
   font-family: 'Inter', sans-serif;
   font-size: 0.75rem;
-  color: #6B7280;
+  color: rgba(255,255,255,0.45);
   margin: 0 0 16px 0;
   line-height: 1.5;
   height: 34px;
@@ -918,10 +960,10 @@ onUnmounted(() => {
   justify-content: space-between;
   align-items: center;
   padding-top: 12px;
-  border-top: 1px solid #F3F4F6;
+  border-top: 1px solid rgba(255,255,255,0.06);
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.65rem;
-  color: #9CA3AF;
+  color: rgba(255,255,255,0.3);
   font-weight: 500;
 }
 
@@ -932,7 +974,7 @@ onUnmounted(() => {
   gap: 8px;
 }
 
-/* 底部轮数进度显示 */
+/* 底部 rounds数进度显示 */
 .card-footer .card-progress {
   display: flex;
   align-items: center;
@@ -949,7 +991,7 @@ onUnmounted(() => {
 /* 进度状态颜色 - 底部 */
 .card-footer .card-progress.completed { color: #10B981; }
 .card-footer .card-progress.in-progress { color: #F59E0B; }
-.card-footer .card-progress.not-started { color: #9CA3AF; }
+.card-footer .card-progress.not-started { color: rgba(255,255,255,0.3); }
 
 /* 底部装饰线 */
 .card-bottom-line {
@@ -958,7 +1000,7 @@ onUnmounted(() => {
   left: 0;
   height: 2px;
   width: 0;
-  background-color: #000;
+  background-color: rgba(255,255,255,0.9);
   transition: width 0.5s cubic-bezier(0.23, 1, 0.32, 1);
   z-index: 20;
 }
@@ -974,7 +1016,7 @@ onUnmounted(() => {
   align-items: center;
   gap: 14px;
   padding: 48px;
-  color: #9CA3AF;
+  color: rgba(255,255,255,0.3);
 }
 
 .empty-icon {
@@ -985,8 +1027,8 @@ onUnmounted(() => {
 .loading-spinner {
   width: 24px;
   height: 24px;
-  border: 2px solid #E5E7EB;
-  border-top-color: #6B7280;
+  border: 2px solid rgba(255,255,255,0.08);
+  border-top-color: rgba(255,255,255,0.45);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -1027,12 +1069,12 @@ onUnmounted(() => {
 }
 
 .modal-content {
-  background: #FFFFFF;
+  background: #0a0a0f;
   width: 560px;
   max-width: 90vw;
   max-height: 85vh;
   overflow-y: auto;
-  border: 1px solid #E5E7EB;
+  border: 1px solid rgba(255,255,255,0.08);
   border-radius: 8px;
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
 }
@@ -1072,8 +1114,8 @@ onUnmounted(() => {
   justify-content: space-between;
   align-items: center;
   padding: 20px 32px;
-  border-bottom: 1px solid #F3F4F6;
-  background: #FFFFFF;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  background: #0a0a0f;
 }
 
 .modal-title-section {
@@ -1086,7 +1128,7 @@ onUnmounted(() => {
   font-family: 'JetBrains Mono', monospace;
   font-size: 1rem;
   font-weight: 600;
-  color: #111827;
+  color: rgba(255,255,255,0.88)827;
   letter-spacing: 0.5px;
 }
 
@@ -1099,17 +1141,17 @@ onUnmounted(() => {
   font-weight: 600;
   padding: 4px 8px;
   border-radius: 4px;
-  background: #F9FAFB;
+  background: rgba(255,255,255,0.03);
 }
 
 .modal-progress.completed { color: #10B981; background: rgba(16, 185, 129, 0.1); }
 .modal-progress.in-progress { color: #F59E0B; background: rgba(245, 158, 11, 0.1); }
-.modal-progress.not-started { color: #9CA3AF; background: #F3F4F6; }
+.modal-progress.not-started { color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.05); }
 
 .modal-create-time {
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.75rem;
-  color: #9CA3AF;
+  color: rgba(255,255,255,0.3);
   letter-spacing: 0.3px;
 }
 
@@ -1119,7 +1161,7 @@ onUnmounted(() => {
   border: none;
   background: transparent;
   font-size: 1.5rem;
-  color: #9CA3AF;
+  color: rgba(255,255,255,0.3);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -1129,8 +1171,8 @@ onUnmounted(() => {
 }
 
 .modal-close:hover {
-  background: #F3F4F6;
-  color: #111827;
+  background: rgba(255,255,255,0.05);
+  color: rgba(255,255,255,0.88)827;
 }
 
 /* 弹窗内容 */
@@ -1149,7 +1191,7 @@ onUnmounted(() => {
 .modal-label {
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.75rem;
-  color: #6B7280;
+  color: rgba(255,255,255,0.45);
   text-transform: uppercase;
   letter-spacing: 1px;
   margin-bottom: 10px;
@@ -1158,11 +1200,11 @@ onUnmounted(() => {
 
 .modal-requirement {
   font-size: 0.95rem;
-  color: #374151;
+  color: rgba(255,255,255,0.75);
   line-height: 1.6;
   padding: 16px;
-  background: #F9FAFB;
-  border: 1px solid #F3F4F6;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
   border-radius: 8px;
 }
 
@@ -1175,23 +1217,23 @@ onUnmounted(() => {
   padding-right: 4px;
 }
 
-/* 自定义滚动条样式 */
+/* Custom滚动条样式 */
 .modal-files::-webkit-scrollbar {
   width: 4px;
 }
 
 .modal-files::-webkit-scrollbar-track {
-  background: #F3F4F6;
+  background: rgba(255,255,255,0.05);
   border-radius: 2px;
 }
 
 .modal-files::-webkit-scrollbar-thumb {
-  background: #D1D5DB;
+  background: rgba(255,255,255,0.15);
   border-radius: 2px;
 }
 
 .modal-files::-webkit-scrollbar-thumb:hover {
-  background: #9CA3AF;
+  background: rgba(255,255,255,0.25);
 }
 
 .modal-file-item {
@@ -1199,20 +1241,20 @@ onUnmounted(() => {
   align-items: center;
   gap: 12px;
   padding: 10px 14px;
-  background: #FFFFFF;
-  border: 1px solid #E5E7EB;
+  background: #0a0a0f;
+  border: 1px solid rgba(255,255,255,0.08);
   border-radius: 6px;
   transition: all 0.2s ease;
 }
 
 .modal-file-item:hover {
-  border-color: #D1D5DB;
+  border-color: rgba(255,255,255,0.2);
   box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
 }
 
 .modal-file-name {
   font-size: 0.85rem;
-  color: #4B5563;
+  color: rgba(255,255,255,0.6);
   flex: 1;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1221,33 +1263,33 @@ onUnmounted(() => {
 
 .modal-empty {
   font-size: 0.85rem;
-  color: #9CA3AF;
+  color: rgba(255,255,255,0.3);
   padding: 16px;
-  background: #F9FAFB;
-  border: 1px dashed #E5E7EB;
+  background: rgba(255,255,255,0.03);
+  border: 1px dashed rgba(255,255,255,0.08);
   border-radius: 6px;
   text-align: center;
 }
 
-/* 推演回放分割线 */
+/* Simulation Replay分割线 */
 .modal-divider {
   display: flex;
   align-items: center;
   gap: 16px;
   padding: 10px 32px 0;
-  background: #FFFFFF;
+  background: #0a0a0f;
 }
 
 .divider-line {
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, transparent, #E5E7EB, transparent);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
 }
 
 .divider-text {
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.7rem;
-  color: #9CA3AF;
+  color: rgba(255,255,255,0.3);
   letter-spacing: 2px;
   text-transform: uppercase;
   white-space: nowrap;
@@ -1258,7 +1300,7 @@ onUnmounted(() => {
   display: flex;
   gap: 16px;
   padding: 20px 32px;
-  background: #FFFFFF;
+  background: #0a0a0f;
 }
 
 .modal-btn {
@@ -1268,9 +1310,9 @@ onUnmounted(() => {
   align-items: center;
   gap: 8px;
   padding: 16px;
-  border: 1px solid #E5E7EB;
+  border: 1px solid rgba(255,255,255,0.08);
   border-radius: 8px;
-  background: #FFFFFF;
+  background: #0a0a0f;
   cursor: pointer;
   transition: all 0.2s ease;
   position: relative;
@@ -1278,7 +1320,7 @@ onUnmounted(() => {
 }
 
 .modal-btn:hover:not(:disabled) {
-  border-color: #000000;
+  border-color: rgba(255,255,255,0.9)000;
   transform: translateY(-2px);
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
 }
@@ -1286,14 +1328,14 @@ onUnmounted(() => {
 .modal-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-  background: #F9FAFB;
+  background: rgba(255,255,255,0.03);
 }
 
 .btn-step {
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.6rem;
   font-weight: 500;
-  color: #9CA3AF;
+  color: rgba(255,255,255,0.3);
   letter-spacing: 0.5px;
   text-transform: uppercase;
 }
@@ -1309,7 +1351,7 @@ onUnmounted(() => {
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.5px;
-  color: #4B5563;
+  color: rgba(255,255,255,0.6);
 }
 
 .modal-btn.btn-project .btn-icon { color: #3B82F6; }
@@ -1317,7 +1359,7 @@ onUnmounted(() => {
 .modal-btn.btn-report .btn-icon { color: #10B981; }
 
 .modal-btn:hover:not(:disabled) .btn-text {
-  color: #111827;
+  color: rgba(255,255,255,0.88)827;
 }
 
 /* 不可回放提示 */
@@ -1326,13 +1368,13 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   padding: 0 32px 20px;
-  background: #FFFFFF;
+  background: #0a0a0f;
 }
 
 .hint-text {
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.7rem;
-  color: #9CA3AF;
+  color: rgba(255,255,255,0.3);
   letter-spacing: 0.3px;
   text-align: center;
   line-height: 1.5;

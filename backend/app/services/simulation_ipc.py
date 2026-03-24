@@ -1,11 +1,11 @@
 """
-模拟IPC通信模块
-用于Flask后端和模拟脚本之间的进程间通信
+Simulation IPC communication module
+For inter-process communication between the Flask backend and simulation scripts
 
-通过文件系统实现简单的命令/响应模式：
+通过文件系统实现简单's命令/响应模式：
 1. Flask写入命令到 commands/ 目录
 2. 模拟脚本轮询命令目录，执行命令并写入响应到 responses/ 目录
-3. Flask轮询响应目录获取结果
+3. Flask轮询响应目录retrieved结果
 """
 
 import os
@@ -24,7 +24,7 @@ logger = get_logger('mirofish.simulation_ipc')
 
 class CommandType(str, Enum):
     """命令类型"""
-    INTERVIEW = "interview"           # 单个Agent采访
+    INTERVIEW = "interview"           # 单 agents采访
     BATCH_INTERVIEW = "batch_interview"  # 批量采访
     CLOSE_ENV = "close_env"           # 关闭环境
 
@@ -96,7 +96,7 @@ class SimulationIPCClient:
     """
     模拟IPC客户端（Flask端使用）
     
-    用于向模拟进程发送命令并等待响应
+    用于向模拟进程Sending命令并等待响应
     """
     
     def __init__(self, simulation_dir: str):
@@ -110,7 +110,7 @@ class SimulationIPCClient:
         self.commands_dir = os.path.join(simulation_dir, "ipc_commands")
         self.responses_dir = os.path.join(simulation_dir, "ipc_responses")
         
-        # 确保目录存在
+        # 确保目录存after
         os.makedirs(self.commands_dir, exist_ok=True)
         os.makedirs(self.responses_dir, exist_ok=True)
     
@@ -122,7 +122,7 @@ class SimulationIPCClient:
         poll_interval: float = 0.5
     ) -> IPCResponse:
         """
-        发送命令并等待响应
+        Sending命令并等待响应
         
         Args:
             command_type: 命令类型
@@ -148,7 +148,7 @@ class SimulationIPCClient:
         with open(command_file, 'w', encoding='utf-8') as f:
             json.dump(command.to_dict(), f, ensure_ascii=False, indent=2)
         
-        logger.info(f"发送IPC命令: {command_type.value}, command_id={command_id}")
+        logger.info(f"Sending IPC command: {command_type.value}, command_id={command_id}")
         
         # 等待响应
         response_file = os.path.join(self.responses_dir, f"{command_id}.json")
@@ -168,15 +168,15 @@ class SimulationIPCClient:
                     except OSError:
                         pass
                     
-                    logger.info(f"收到IPC响应: command_id={command_id}, status={response.status.value}")
+                    logger.info(f"Received IPC response: command_id={command_id}, status={response.status.value}")
                     return response
                 except (json.JSONDecodeError, KeyError) as e:
-                    logger.warning(f"解析响应失败: {e}")
+                    logger.warning(f"Failed to parse response: {e}")
             
             time.sleep(poll_interval)
         
         # 超时
-        logger.error(f"等待IPC响应超时: command_id={command_id}")
+        logger.error(f"Timed out waiting for IPC response: command_id={command_id}")
         
         # 清理命令文件
         try:
@@ -184,7 +184,7 @@ class SimulationIPCClient:
         except OSError:
             pass
         
-        raise TimeoutError(f"等待命令响应超时 ({timeout}秒)")
+        raise TimeoutError(f"Timed out waiting for command response ({timeout}秒)")
     
     def send_interview(
         self,
@@ -194,7 +194,7 @@ class SimulationIPCClient:
         timeout: float = 60.0
     ) -> IPCResponse:
         """
-        发送单个Agent采访命令
+        Sending单 agents采访命令
         
         Args:
             agent_id: Agent ID
@@ -228,14 +228,14 @@ class SimulationIPCClient:
         timeout: float = 120.0
     ) -> IPCResponse:
         """
-        发送批量采访命令
+        Sending批量采访命令
         
         Args:
             interviews: 采访列表，每个元素包含 {"agent_id": int, "prompt": str, "platform": str(可选)}
-            platform: 默认平台（可选，会被每个采访项的platform覆盖）
+            platform: 默认平台（可选，会被每个采访项'splatform覆盖）
                 - "twitter": 默认只采访Twitter平台
                 - "reddit": 默认只采访Reddit平台
-                - None: 双平台模拟时每个Agent同时采访两个平台
+                - None: 双平台模拟时每 agents同时采访两个平台
             timeout: 超时时间
             
         Returns:
@@ -253,7 +253,7 @@ class SimulationIPCClient:
     
     def send_close_env(self, timeout: float = 30.0) -> IPCResponse:
         """
-        发送关闭环境命令
+        Sending关闭环境命令
         
         Args:
             timeout: 超时时间
@@ -303,7 +303,7 @@ class SimulationIPCServer:
         self.commands_dir = os.path.join(simulation_dir, "ipc_commands")
         self.responses_dir = os.path.join(simulation_dir, "ipc_responses")
         
-        # 确保目录存在
+        # 确保目录存after
         os.makedirs(self.commands_dir, exist_ok=True)
         os.makedirs(self.responses_dir, exist_ok=True)
         
@@ -321,7 +321,7 @@ class SimulationIPCServer:
         self._update_env_status("stopped")
     
     def _update_env_status(self, status: str):
-        """更新环境状态文件"""
+        """update环境状态文件"""
         status_file = os.path.join(self.simulation_dir, "env_status.json")
         with open(status_file, 'w', encoding='utf-8') as f:
             json.dump({
@@ -331,7 +331,7 @@ class SimulationIPCServer:
     
     def poll_commands(self) -> Optional[IPCCommand]:
         """
-        轮询命令目录，返回第一个待处理的命令
+        轮询命令目录，返回第一个待处理's命令
         
         Returns:
             IPCCommand 或 None
@@ -339,7 +339,7 @@ class SimulationIPCServer:
         if not os.path.exists(self.commands_dir):
             return None
         
-        # 按时间排序获取命令文件
+        # 按时间排序retrieved命令文件
         command_files = []
         for filename in os.listdir(self.commands_dir):
             if filename.endswith('.json'):
@@ -354,14 +354,14 @@ class SimulationIPCServer:
                     data = json.load(f)
                 return IPCCommand.from_dict(data)
             except (json.JSONDecodeError, KeyError, OSError) as e:
-                logger.warning(f"读取命令文件失败: {filepath}, {e}")
+                logger.warning(f"Failed to read command file: {filepath}, {e}")
                 continue
         
         return None
     
     def send_response(self, response: IPCResponse):
         """
-        发送响应
+        Sending响应
         
         Args:
             response: IPC响应
@@ -378,7 +378,7 @@ class SimulationIPCServer:
             pass
     
     def send_success(self, command_id: str, result: Dict[str, Any]):
-        """发送成功响应"""
+        """Sending成功响应"""
         self.send_response(IPCResponse(
             command_id=command_id,
             status=CommandStatus.COMPLETED,
@@ -386,7 +386,7 @@ class SimulationIPCServer:
         ))
     
     def send_error(self, command_id: str, error: str):
-        """发送错误响应"""
+        """Sending错误响应"""
         self.send_response(IPCResponse(
             command_id=command_id,
             status=CommandStatus.FAILED,

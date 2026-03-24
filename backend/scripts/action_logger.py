@@ -1,6 +1,6 @@
 """
-动作日志记录器
-用于记录OASIS模拟中每个Agent的动作，供后端监控使用
+Action logger
+Records each agent's actions in the OASIS simulation for backend monitoring
 
 日志结构:
     sim_xxx/
@@ -20,7 +20,7 @@ from typing import Dict, Any, Optional
 
 
 class PlatformActionLogger:
-    """单平台动作日志记录器"""
+    """单平台Action logger"""
     
     def __init__(self, platform: str, base_dir: str):
         """
@@ -28,7 +28,7 @@ class PlatformActionLogger:
         
         Args:
             platform: 平台名称 (twitter/reddit)
-            base_dir: 模拟目录的基础路径
+            base_dir: 模拟目录's基础Path
         """
         self.platform = platform
         self.base_dir = base_dir
@@ -37,7 +37,7 @@ class PlatformActionLogger:
         self._ensure_dir()
     
     def _ensure_dir(self):
-        """确保目录存在"""
+        """确保目录存after"""
         os.makedirs(self.log_dir, exist_ok=True)
     
     def log_action(
@@ -66,7 +66,7 @@ class PlatformActionLogger:
             f.write(json.dumps(entry, ensure_ascii=False) + '\n')
     
     def log_round_start(self, round_num: int, simulated_hour: int):
-        """记录轮次开始"""
+        """记录轮次 to begin"""
         entry = {
             "round": round_num,
             "timestamp": datetime.now().isoformat(),
@@ -90,7 +90,7 @@ class PlatformActionLogger:
             f.write(json.dumps(entry, ensure_ascii=False) + '\n')
     
     def log_simulation_start(self, config: Dict[str, Any]):
-        """记录模拟开始"""
+        """记录模拟 to begin"""
         entry = {
             "timestamp": datetime.now().isoformat(),
             "event_type": "simulation_start",
@@ -127,7 +127,7 @@ class SimulationLogManager:
         初始化日志管理器
         
         Args:
-            simulation_dir: 模拟目录路径
+            simulation_dir: 模拟目录Path
         """
         self.simulation_dir = simulation_dir
         self.twitter_logger: Optional[PlatformActionLogger] = None
@@ -146,7 +146,7 @@ class SimulationLogManager:
         self._main_logger.setLevel(logging.INFO)
         self._main_logger.handlers.clear()
         
-        # 文件处理器
+        # File handler
         file_handler = logging.FileHandler(log_path, encoding='utf-8', mode='w')
         file_handler.setLevel(logging.INFO)
         file_handler.setFormatter(logging.Formatter(
@@ -155,7 +155,7 @@ class SimulationLogManager:
         ))
         self._main_logger.addHandler(file_handler)
         
-        # 控制台处理器
+        # Console handler
         console_handler = logging.StreamHandler()
         console_handler.setLevel(logging.INFO)
         console_handler.setFormatter(logging.Formatter(
@@ -167,13 +167,13 @@ class SimulationLogManager:
         self._main_logger.propagate = False
     
     def get_twitter_logger(self) -> PlatformActionLogger:
-        """获取 Twitter 平台日志记录器"""
+        """retrieved Twitter 平台日志记录器"""
         if self.twitter_logger is None:
             self.twitter_logger = PlatformActionLogger("twitter", self.simulation_dir)
         return self.twitter_logger
     
     def get_reddit_logger(self) -> PlatformActionLogger:
-        """获取 Reddit 平台日志记录器"""
+        """retrieved Reddit 平台日志记录器"""
         if self.reddit_logger is None:
             self.reddit_logger = PlatformActionLogger("reddit", self.simulation_dir)
         return self.reddit_logger
@@ -200,7 +200,7 @@ class SimulationLogManager:
 
 class ActionLogger:
     """
-    动作日志记录器（兼容旧接口）
+    Action logger（兼容旧接口）
     建议使用 SimulationLogManager 代替
     """
     
@@ -293,7 +293,7 @@ _global_logger: Optional[ActionLogger] = None
 
 
 def get_logger(log_path: Optional[str] = None) -> ActionLogger:
-    """获取全局日志实例（兼容旧接口）"""
+    """retrieved全局日志实例（兼容旧接口）"""
     global _global_logger
     
     if log_path:

@@ -1,5 +1,5 @@
 """
-测试Profile格式生成是否符合OASIS要求
+Tests whether the generated Profile format meets OASIS requirements
 验证：
 1. Twitter Profile生成CSV格式
 2. Reddit Profile生成JSON详细格式
@@ -11,7 +11,7 @@ import json
 import csv
 import tempfile
 
-# 添加项目路径
+# 添加项目Path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from app.services.oasis_profile_generator import OasisProfileGenerator, OasisAgentProfile
@@ -92,7 +92,7 @@ def test_profile_formats():
         if missing:
             print(f"\n   [错误] 缺少字段: {missing}")
         else:
-            print(f"\n   [通过] 所有必需字段都存在")
+            print(f"\n   [通过] 所有必需字段都存after")
         
         # 测试Reddit JSON格式
         print("\n2. 测试Reddit Profile (JSON详细格式)")
@@ -104,9 +104,9 @@ def test_profile_formats():
             reddit_data = json.load(f)
         
         print(f"   文件: {reddit_path}")
-        print(f"   条目数: {len(reddit_data)}")
+        print(f"   目数: {len(reddit_data)}")
         print(f"   字段: {list(reddit_data[0].keys())}")
-        print(f"\n   示例数据 (第1条):")
+        print(f"\n   示例数据 (第1):")
         print(json.dumps(reddit_data[0], ensure_ascii=False, indent=4))
         
         # 验证详细格式字段
@@ -117,7 +117,7 @@ def test_profile_formats():
         if missing:
             print(f"\n   [错误] 缺少必需字段: {missing}")
         else:
-            print(f"\n   [通过] 所有必需字段都存在")
+            print(f"\n   [通过] 所有必需字段都存after")
         
         present_optional = set(optional_reddit_fields) & set(reddit_data[0].keys())
         print(f"   [信息] 可选字段: {present_optional}")
@@ -128,9 +128,9 @@ def test_profile_formats():
 
 
 def show_expected_formats():
-    """显示OASIS期望的格式"""
+    """显示OASIS期望's格式"""
     print("\n" + "=" * 60)
-    print("OASIS 期望的Profile格式参考")
+    print("OASIS 期望'sProfile格式参考")
     print("=" * 60)
     
     print("\n1. Twitter Profile (CSV格式)")
