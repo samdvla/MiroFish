@@ -60,6 +60,34 @@ claude                 # start (or resume) Claude Code; first run prompts login
 - **Multiple parallel sessions**: `tmux new -s work2` for a second window
   into another task
 
+## From your phone (laptop closed, off, or in another country)
+
+The VM never depends on your laptop — your phone connects straight to it:
+
+1. **One-time:** install Tailscale inside the VM and on your phone, and log
+   both into the same tailnet:
+
+   ```bash
+   # inside the VM
+   curl -fsSL https://tailscale.com/install.sh | sh
+   sudo tailscale up
+   ```
+
+   Now the VM has a stable Tailscale IP/hostname reachable from anywhere,
+   with no router port-forwarding.
+
+2. **One-time:** install an SSH app on your phone — Termius (iOS/Android)
+   or Blink (iOS) — and add a connection to `claude@<tailscale-ip>` with
+   your SSH key.
+
+3. **Daily:** tap the connection. You land in the persistent `main` tmux
+   session — anything already running is right there. To start a *new*
+   session alongside it: `Ctrl-b c` for a new window (or
+   `tmux new -s another` for a separate session), then run `claude`.
+
+Everything keeps running when you close the app; reconnect from phone or
+laptop later and it's all still there.
+
 ## Notes
 
 - **From outside your LAN**: the VM is only reachable on your home network.
